@@ -1,11 +1,11 @@
 # Fraction Matching Experiment
 
 An [Expyriment](https://www.expyriment.org/) implementation of
-Gabriel, Szucs & Content (2013), *The mental representations of fractions: adults' same–different judgments*, Frontiers in Psychology, 4:385.
+Gabriel, Szucs & Content (2013), *The mental representations of fractions: adults' same–different judgments*, Frontiers in Psychology.
 
 ## Task
 
-Two fractions appear side by side. Participants press **M** for "same" or **Q** for "different".
+Two fractions appear side by side. Participants press the **left arrow** for "same" or the **right arrow** for "different".
 
 - **Physical matching:** "same" only if both fractions have identical numerator and denominator (1/2 – 1/2).
 - **Numerical matching:** "same" if both fractions have the same value (1/2 – 1/2 and 1/2 – 2/4).
@@ -33,4 +33,4 @@ python main.py
 ## Files
 
 - `main.py` – experiment script
-- `config.py` – constants (name, colours)
+- `config.py` – constants (name, colours, response keys)
