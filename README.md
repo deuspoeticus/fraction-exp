@@ -27,10 +27,10 @@ Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Ta
 
 ```
 pip install expyriment
-python main.py
+python fraction.py
 ```
 
 ## Files
 
-- `main.py` – experiment script
-- `config.py` – constants (name, colours, response keys)
+- `fraction.py` – experiment script
+- `config.py` – constants (name, response keys, ...)

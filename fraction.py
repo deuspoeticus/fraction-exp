@@ -16,12 +16,11 @@ different_list =[]
 
 ### Code ###
 ##
-# temp constants for the experiment
-import csv
 import os
 import config
 import random
 import expyriment as xpy
+from itertools import combinations
 
 xpy.control.set_develop_mode()
 
@@ -40,21 +39,31 @@ exp.data_variable_names = [
     "rt_ms",
 ]
 
-#Creating the list of identical, equal, and different fractions for the experiment
-def load_pairs(filename, condition):
-    path = os.path.join(os.path.dirname(__file__), "task_lists", filename)
-    with open(path, newline="", encoding="utf-8") as file:
-        return [
-            (row["left"], row["right"])
-            for row in csv.DictReader(file)
-            if row["condition"] == condition
-        ]
 
+# Keep each fraction as (numerator, denominator) so its written form is preserved.
+fractions = [
+    (numerator, denominator)
+    for denominator in range(2, 19)
+    if denominator != 10
+    for numerator in range(1, denominator) #this ensures that the numerator is always less than the denominator, so we only get proper fractions
+]
 
-identical_list = load_pairs("physical_task_list.csv", "identical")
-equal_list = load_pairs("numerical_task_list.csv", "equivalent")
-different_list = load_pairs("numerical_task_list.csv", "different")
+# Making a list of identical, equal, and different fractions for the experiment
+identical_list = [(fraction, fraction) for fraction in fractions]
+equal_list = []
+different_list = []
 
+for left, right in combinations(fractions, 2):
+    a, b = left
+    c, d = right
+
+    if random.random() < 0.5:
+        left, right = right, left
+
+    if a * d == c * b:
+        equal_list.append((left, right))
+    else:
+        different_list.append((left, right))
 #numerical loop through the different fractions and create a list of identical, equal, and different fractions
 
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
@@ -74,6 +83,12 @@ for pair in physical_task_list:
 # fixation cross
 
 fixation_cross = xpy.stimuli.TextScreen(size=(20, 20), heading="+", text="")
+
+# NOTE for Jens: the instruction screens below use "identical / equal / different"
+# wording, but the task in the paper (and the README) is a plain same/different judgment.
+# Left arrow = "same", right arrow = "different" in both tasks (config.KEY_SAME / KEY_DIFFERENT).
+# Only the rule for what counts as "same" differs between the physical and numerical task.
+# The screens and the "left/right button" wording should be rewritten to match.
 
 #welcome screen and instructions numerical representation of fractions
 welcome_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the the first part of the experiment",
