@@ -27,17 +27,19 @@ different_list_temp = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
 numerical_task_list = random.sample(indentical_list_temp, 70) + random.sample(equal_list_temp, 70) + random.sample(different_list_temp, 140)
 random.shuffle(numerical_task_list)
+for pair in numerical_task_list:
+    xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
 #create randomized list of 140 identical, 70 equal, and 70 different fractions for the physical task
 physical_task_list = random.sample(indentical_list_temp, 140) + random.sample(equal_list_temp, 70) + random.sample(different_list_temp, 70)
 random.shuffle(physical_task_list)
+for pair in physical_task_list:
+    xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
 #physical task loop 140 indentical, 70 equal, 70 different 
 # numerical task loop 70 indentical, 70 equal, 140s different
-
-
-
 # fixation cross
+
 fixation_cross = xpy.stimuli.TextScreen(size=(20, 20), heading="+", text="")
 
 #welcome screen and instructions numerical representation of fractions
