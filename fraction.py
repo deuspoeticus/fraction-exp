@@ -17,20 +17,56 @@ different_list =[]
 ### Code ###
 ##
 # temp constants for the experiment
+import csv
+import os
+import config
+import random
+import expyriment as xpy
 
+xpy.control.set_develop_mode()
+
+exp = xpy.design.Experiment(
+    name=config.EXPERIMENT_NAME,
+    background_colour=config.BACKGROUND,
+    foreground_colour=config.FOREGROUND,
+)
+exp.data_variable_names = [
+    "task",
+    "pair_type",
+    "frac_left",
+    "frac_right",
+    "response",
+    "correct",
+    "rt_ms",
+]
+
+#Creating the list of identical, equal, and different fractions for the experiment
+def load_pairs(filename, condition):
+    path = os.path.join(os.path.dirname(__file__), "task_lists", filename)
+    with open(path, newline="", encoding="utf-8") as file:
+        return [
+            (row["left"], row["right"])
+            for row in csv.DictReader(file)
+            if row["condition"] == condition
+        ]
+
+
+identical_list = load_pairs("physical_task_list.csv", "identical")
+equal_list = load_pairs("numerical_task_list.csv", "equivalent")
+different_list = load_pairs("numerical_task_list.csv", "different")
 
 #numerical loop through the different fractions and create a list of identical, equal, and different fractions
 
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
-numerical_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
-random.shuffle(numerical_list)
-for pair in numerical_list:
+numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
+random.shuffle(numerical_task_list)
+for pair in numerical_task_list:
     xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
 #create randomized list of 140 identical, 70 equal, and 70 different fractions for the physical task
-physical_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
-random.shuffle(physical_list)
-for pair in physical_list:
+physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
+random.shuffle(physical_task_list)
+for pair in physical_task_list:
     xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
 #physical task loop 140 indentical, 70 equal, 70 different 

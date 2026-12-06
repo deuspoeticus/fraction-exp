@@ -1,0 +1,36 @@
+# Fraction Matching Experiment
+
+An [Expyriment](https://www.expyriment.org/) implementation of
+Gabriel, Szucs & Content (2013), *The mental representations of fractions: adults' same–different judgments*, Frontiers in Psychology, 4:385.
+
+## Task
+
+Two fractions appear side by side. Participants press **M** for "same" or **Q** for "different".
+
+- **Physical matching:** "same" only if both fractions have identical numerator and denominator (1/2 – 1/2).
+- **Numerical matching:** "same" if both fractions have the same value (1/2 – 1/2 and 1/2 – 2/4).
+
+| Pair type  | Example   | Physical task | Numerical task |
+|------------|-----------|---------------|----------------|
+| Identical  | 1/2 – 1/2 | 140           | 70             |
+| Equivalent | 1/2 – 2/4 | 70            | 70             |
+| Different  | 1/2 – 3/5 | 70            | 140            |
+
+Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Task order is counterbalanced.
+
+## Stimuli
+
+- Proper fractions only (value < 1).
+- Numerators 1–17, denominators 2–18, no denominator 10.
+
+## Setup
+
+```
+pip install expyriment
+python main.py
+```
+
+## Files
+
+- `main.py` – experiment script
+- `config.py` – constants (name, colours)
