@@ -54,7 +54,6 @@ for left, right in combinations(fractions, 2):
         equal_list.append((left, right))
     else:
         different_list.append((left, right))
-#numerical loop through the different fractions and create a list of identical, equal, and different fractions
 
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
 numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
