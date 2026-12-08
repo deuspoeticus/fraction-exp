@@ -1,0 +1,22 @@
+# Expyriment output (participant data and event logs)
+data/
+events/
+*.xpd
+*.xpe
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
