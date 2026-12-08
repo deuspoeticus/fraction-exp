@@ -7,6 +7,7 @@ import expyriment as xpy
 from itertools import combinations
 
 xpy.control.set_develop_mode()
+xpy.control.defaults.window_mode = False  # full screen, even in develop mode
 
 exp = xpy.design.Experiment(
     name=config.EXPERIMENT_NAME,
@@ -59,6 +60,10 @@ random.shuffle(numerical_task_list)
 physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
 random.shuffle(physical_task_list)
 
+if config.TOY_MODE:
+    numerical_task_list = random.sample(config.TOY_NUMERICAL_PAIRS, len(config.TOY_NUMERICAL_PAIRS))
+    physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS))
+
 #physical task loop 140 indentical, 70 equal, 70 different
 # numerical task loop 70 indentical, 70 equal, 140s different
 # fixation cross
@@ -94,6 +99,7 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welco
 response_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?",
      text="Press the left button if you saw identical fractions,"
      " or the right button if you saw equal or different fractions.")
+
 response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?",
      text="Press the left button if you saw identical or equal fractions,"
      " or the right button if you saw different fractions.")
@@ -177,6 +183,12 @@ exp.keyboard.wait()
 
 for pair in numerical_task_list:
     run_trial("numerical", pair)
+
+welcome_screen_physical.present()
+exp.keyboard.wait()
+
+for pair in physical_task_list:
+    run_trial("physical", pair)
 
 # TODO: practice trials, the physical task, blocks and counterbalancing
 

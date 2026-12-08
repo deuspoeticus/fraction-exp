@@ -7,3 +7,21 @@ FOREGROUND = (0, 0, 0)
 # Response keys: left arrow = "same", right arrow = "different"
 KEY_SAME = K_LEFT
 KEY_DIFFERENT = K_RIGHT
+
+# Toy mode: run a few hand-picked pairs per task instead of the full 280,
+# for quickly testing the flow. Set to False for real sessions.
+TOY_MODE = True
+
+# (numerator, denominator) pairs, same identical:equivalent:different mix as the real lists
+TOY_NUMERICAL_PAIRS = [
+    ((1, 2), (1, 2)),   # identical
+    ((1, 3), (2, 6)),   # equivalent
+    ((2, 5), (3, 4)),   # different
+    ((1, 4), (5, 9)),   # different
+]
+TOY_PHYSICAL_PAIRS = [
+    ((3, 4), (3, 4)),   # identical
+    ((2, 7), (2, 7)),   # identical
+    ((2, 3), (4, 6)),   # equivalent
+    ((1, 5), (4, 7)),   # different
+]
