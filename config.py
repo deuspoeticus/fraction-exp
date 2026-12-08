@@ -8,6 +8,11 @@ FOREGROUND = (0, 0, 0)
 KEY_SAME = K_LEFT
 KEY_DIFFERENT = K_RIGHT
 
+# Fonts (paper: Arial vs Brush). The first candidate that is installed is used;
+# the others are look-alike fallbacks for machines without the originals.
+FONT_SANS_CANDIDATES = ["Arial", "Liberation Sans", "FreeSans"]
+FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Z003", "URW Chancery L"]
+
 # Toy mode: run a few hand-picked pairs per task instead of the full 280,
 # for quickly testing the flow. Set to False for real sessions.
 TOY_MODE = True

@@ -19,6 +19,10 @@ exp.data_variable_names = [
     "pair_type",
     "frac_left",
     "frac_right",
+    "font_left",
+    "font_right",
+    "bar_left",
+    "bar_right",
     "response",
     "correct",
     "rt_ms",
@@ -123,13 +127,61 @@ response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Wha
 
 ### Trial ###
 FIXATION_MS = 500
-FRACTION_OFFSET = 150  # px from screen centre to each fraction
+FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
+FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
 FRACTION_TEXT_SIZE = 48
+BAR_THICKNESS = 3
+BAR_PADDING = 16  # horizontal bar extends this far past the wider number
+BAR_GAP = 6  # vertical space between the horizontal bar and each number
+
+
+def resolve_font(candidates):
+    """Return the file of the first installed font in candidates."""
+    for name in candidates:
+        path = xpy.misc.find_font(name)
+        if path:
+            return path
+    raise RuntimeError(f"None of these fonts is installed: {candidates}")
+
+
+FONTS = {
+    "sans": resolve_font(config.FONT_SANS_CANDIDATES),
+    "script": resolve_font(config.FONT_SCRIPT_CANDIDATES),
+}
+exp.add_experiment_info([f"font_{style}: {path}" for style, path in FONTS.items()])
 
 
 def fraction_text(fraction):
     numerator, denominator = fraction
     return f"{numerator}/{denominator}"
+
+
+def make_fraction(fraction, font, bar, x):
+    """Draw one fraction in its own box, centred at (x, 0).
+
+    bar is "horizontal" (numerator over denominator) or "oblique" (a/b).
+    """
+    numerator, denominator = fraction
+    box = xpy.stimuli.Canvas(size=(FRACTION_BOX, FRACTION_BOX),
+                             position=(x, 0), colour=config.BACKGROUND)
+    text_style = dict(text_font=FONTS[font], text_size=FRACTION_TEXT_SIZE,
+                      text_colour=config.FOREGROUND)
+
+    if bar == "oblique":
+        xpy.stimuli.TextLine(f"{numerator}/{denominator}", **text_style).plot(box)
+        return box
+
+    top = xpy.stimuli.TextLine(str(numerator), **text_style)
+    bottom = xpy.stimuli.TextLine(str(denominator), **text_style)
+    shift = max(top.surface_size[1], bottom.surface_size[1]) // 2 + BAR_GAP
+    top.position = (0, shift)
+    bottom.position = (0, -shift)
+    half_width = max(top.surface_size[0], bottom.surface_size[0]) // 2 + BAR_PADDING // 2
+    xpy.stimuli.Line((-half_width, 0), (half_width, 0), line_width=BAR_THICKNESS,
+                     colour=config.FOREGROUND).plot(box)
+    top.plot(box)
+    bottom.plot(box)
+    return box
 
 
 def get_pair_type(pair):
@@ -146,11 +198,14 @@ def run_trial(task, pair):
     left, right = pair
     pair_type = get_pair_type(pair)
 
+    # Paper: the two fractions of a pair always differ in font and in bar,
+    # so they can't be matched on looks alone. Which side gets which is random.
+    font_left, font_right = random.sample(["sans", "script"], 2)
+    bar_left, bar_right = random.sample(["horizontal", "oblique"], 2)
+
     screen = xpy.stimuli.BlankScreen()
-    xpy.stimuli.TextLine(fraction_text(left), position=(-FRACTION_OFFSET, 0),
-                         text_size=FRACTION_TEXT_SIZE).plot(screen)
-    xpy.stimuli.TextLine(fraction_text(right), position=(FRACTION_OFFSET, 0),
-                         text_size=FRACTION_TEXT_SIZE).plot(screen)
+    make_fraction(left, font_left, bar_left, -FRACTION_OFFSET).plot(screen)
+    make_fraction(right, font_right, bar_right, FRACTION_OFFSET).plot(screen)
     screen.preload()
 
     fixation_cross.present()
@@ -169,6 +224,10 @@ def run_trial(task, pair):
         pair_type,
         fraction_text(left),
         fraction_text(right),
+        font_left,
+        font_right,
+        bar_left,
+        bar_right,
         "same" if said_same else "different",
         said_same == is_same,
         rt,
