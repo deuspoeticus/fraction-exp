@@ -74,6 +74,8 @@ if config.TOY_MODE:
 
 fixation_cross = xpy.stimuli.FixCross(size=(30, 30), line_width=3)
 fixation_cross.preload()
+blank_screen = xpy.stimuli.BlankScreen()
+blank_screen.preload()
 
 # NOTE for Jens: the instruction screens below use "identical / equal / different"
 # wording, but the task in the paper (and the README) is a plain same/different judgment.
@@ -81,8 +83,13 @@ fixation_cross.preload()
 # Only the rule for what counts as "same" differs between the physical and numerical task.
 # The screens and the "left/right button" wording should be rewritten to match.
 
+# Instruction screens: at most 800 px wide (readable line length), and at most
+# 4/5 of the screen in each direction so headings are never pushed off-screen.
+screen_width, screen_height = exp.screen.size
+INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
+
 #welcome screen and instructions numerical representation of fractions
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the the first part of the experiment",
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the the first part of the experiment",
      text="In this experiment, you will be presented with a series of fractions. "
      "Your task is to determine whether the fractions are identical, equal, or different. "
      "Press the left button if you saw identical or equal fractions, "
@@ -91,7 +98,7 @@ welcome_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welc
      "Press any key to begin the experiment.")
 
 # welcome screen and instructions for physical representation of fractions
-welcome_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the  second part of the experiment",
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the  second part of the experiment",
      text="In this experiment, you will be presented with a series of fractions represented as physical objects. "
      "Your task is to determine whether the fractions are identical, equal, or different. "
      "Press the left button if you saw identical fractions, "
@@ -100,11 +107,11 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welco
      "Press any key to begin the experiment.")
 
 #response screen for physical and numerical representation of fractions
-response_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?",
+response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
      text="Press the left button if you saw identical fractions,"
      " or the right button if you saw equal or different fractions.")
 
-response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?",
+response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
      text="Press the left button if you saw identical or equal fractions,"
      " or the right button if you saw different fractions.")
 
@@ -126,7 +133,12 @@ response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Wha
 
 
 ### Trial ###
-FIXATION_MS = 500
+# Timing from the paper (Exp. 1): fixation 300 -> blank 200 -> pair until
+# response or 5000 -> blank 200 before the next trial.
+FIXATION_MS = 300
+BLANK_MS = 200
+MAX_RESPONSE_MS = 5000
+ITI_MS = 200
 FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
 FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
 FRACTION_TEXT_SIZE = 48
@@ -208,16 +220,26 @@ def run_trial(task, pair):
     make_fraction(right, font_right, bar_right, FRACTION_OFFSET).plot(screen)
     screen.preload()
 
-    fixation_cross.present()
-    exp.clock.wait(FIXATION_MS)
+    # present() returns how long drawing took; subtract it so each screen
+    # stays up for its nominal duration.
+    exp.clock.wait(FIXATION_MS - fixation_cross.present())
+    exp.clock.wait(BLANK_MS - blank_screen.present())
     screen.present()
-    key, rt = exp.keyboard.wait(keys=[config.KEY_SAME, config.KEY_DIFFERENT])
+    key, rt = exp.keyboard.wait(keys=[config.KEY_SAME, config.KEY_DIFFERENT],
+                                duration=MAX_RESPONSE_MS)
+    exp.clock.wait(ITI_MS - blank_screen.present())
 
-    said_same = key == config.KEY_SAME
     if task == "physical":
         is_same = pair_type == "identical"
     else:  # numerical
         is_same = pair_type != "different"
+
+    if key is None:  # no answer within MAX_RESPONSE_MS
+        response, correct, rt = "none", False, "NA"
+    else:
+        said_same = key == config.KEY_SAME
+        response = "same" if said_same else "different"
+        correct = said_same == is_same
 
     exp.data.add([
         task,
@@ -228,8 +250,8 @@ def run_trial(task, pair):
         font_right,
         bar_left,
         bar_right,
-        "same" if said_same else "different",
-        said_same == is_same,
+        response,
+        correct,
         rt,
     ])
 
