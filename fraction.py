@@ -64,7 +64,6 @@ for left, right in combinations(fractions, 2):
         equal_list.append((left, right))
     else:
         different_list.append((left, right))
-#numerical loop through the different fractions and create a list of identical, equal, and different fractions
 
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
 numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
@@ -78,10 +77,8 @@ random.shuffle(physical_task_list)
 for pair in physical_task_list:
     xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
-#physical task loop 140 indentical, 70 equal, 70 different 
-# numerical task loop 70 indentical, 70 equal, 140s different
-# fixation cross
 
+# fixation cross
 fixation_cross = xpy.stimuli.TextScreen(size=(20, 20), heading="+", text="")
 
 # NOTE for Jens: the instruction screens below use "identical / equal / different"
@@ -93,28 +90,28 @@ fixation_cross = xpy.stimuli.TextScreen(size=(20, 20), heading="+", text="")
 #welcome screen and instructions numerical representation of fractions
 welcome_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the the first part of the experiment",
      text="In this experiment, you will be presented with a series of fractions. "
-     "Your task is to determine whether the fractions are identical, equal, or different. "
-     "Press the left button if you saw identical or equal fractions, "
-     "or the right button if you saw different fractions. "
+     "Your task is to determine whether the same or  different. "
+     "Press the left arrow if you saw the same (identical or equal) fractions, "
+     "or the right arrow if you saw different fractions. "
      "Please respond as quickly and accurately as possible. "
      "Press any key to begin the experiment.")
 
 # welcome screen and instructions for physical representation of fractions 
 welcome_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the  second part of the experiment",
      text="In this experiment, you will be presented with a series of fractions represented as physical objects. "
-     "Your task is to determine whether the fractions are identical, equal, or different. "
-     "Press the left button if you saw identical fractions, "
-     "or the right button if you saw equal or different fractions. "
+     "Your task is to determine whether the fractions are the same or different. "
+     "Press the left arrow if you saw identical fractions, "
+     "or the right arrow if you saw different fractions. "
      "Please respond as quickly and accurately as possible. "
      "Press any key to begin the experiment.")
 
 #response screen for physical and numerical representation of fractions
 response_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?", 
-     text="Press the left button if you saw identical fractions,"
-     " or the right button if you saw equal or different fractions.")
+     text="Press the left arrow if you saw identical fractions,"
+     " or the right arrow if you saw equal or different fractions.")
 response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?", 
-     text="Press the left button if you saw identical or equal fractions,"
-     " or the right button if you saw different fractions.")
+     text="Press the left arrow if you saw identical or equal fractions,"
+     " or the right arrow if you saw different fractions.")
 
 
 #participant input
