@@ -77,48 +77,44 @@ fixation_cross.preload()
 blank_screen = xpy.stimuli.BlankScreen()
 blank_screen.preload()
 
-# NOTE for Jens: the instruction screens below use "identical / equal / different"
-# wording, but the task in the paper (and the README) is a plain same/different judgment.
-# Left arrow = "same", right arrow = "different" in both tasks (config.KEY_SAME / KEY_DIFFERENT).
-# Only the rule for what counts as "same" differs between the physical and numerical task.
-# The screens and the "left/right button" wording should be rewritten to match.
-
 # Instruction screens: at most 800 px wide (readable line length), and at most
 # 4/5 of the screen in each direction so headings are never pushed off-screen.
 screen_width, screen_height = exp.screen.size
 INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 
 #welcome screen and instructions numerical representation of fractions
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the the first part of the experiment",
-     text="In this experiment, you will be presented with a series of fractions. "
-     "Your task is to determine whether the fractions are identical, equal, or different. "
-     "Press the left button if you saw identical or equal fractions, "
-     "or the right button if you saw different fractions. "
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the first part of the experiment",
+     text="In this part, you will be presented with a series of fraction pairs. "
+     "Your task is to decide whether the two fractions have the same value. "
+     f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
+     f"or the {config.KEY_DIFFERENT_LABEL} if their values are different (e.g. 1/2 and 3/5). "
+     "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     "Press any key to begin the experiment.")
+     f"Press the {config.KEY_START_LABEL} to begin.")
 
 # welcome screen and instructions for physical representation of fractions
-welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the  second part of the experiment",
-     text="In this experiment, you will be presented with a series of fractions represented as physical objects. "
-     "Your task is to determine whether the fractions are identical, equal, or different. "
-     "Press the left button if you saw identical fractions, "
-     "or the right button if you saw equal or different fractions. "
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment",
+     text="In this part, you will be presented with a series of fraction pairs. "
+     "Your task is to decide whether the two fractions are written with exactly the same numbers. "
+     f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
+     f"or the {config.KEY_DIFFERENT_LABEL} in all other cases, even if their values are equal (e.g. 1/2 and 2/4, or 1/2 and 3/5). "
+     "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     "Press any key to begin the experiment.")
+     f"Press the {config.KEY_START_LABEL} to begin.")
 
 #response screen for physical and numerical representation of fractions
 response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text="Press the left button if you saw identical fractions,"
-     " or the right button if you saw equal or different fractions.")
+     text=f"Press the {config.KEY_SAME_LABEL} if the fractions were written with the same numbers,"
+     f" or the {config.KEY_DIFFERENT_LABEL} if they were not.")
 
 response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text="Press the left button if you saw identical or equal fractions,"
-     " or the right button if you saw different fractions.")
+     text=f"Press the {config.KEY_SAME_LABEL} if the fractions had the same value,"
+     f" or the {config.KEY_DIFFERENT_LABEL} if their values were different.")
 
 
 #participant input
- #right arrow key for match
- #left arrow key for no match
+ #left arrow key for same
+ #right arrow key for different
 
 
 ##
@@ -260,17 +256,17 @@ def run_trial(task, pair):
 xpy.control.start(exp)
 
 welcome_screen_numerical.present()
-exp.keyboard.wait()
+exp.keyboard.wait(config.KEY_START)
 
 for pair in numerical_task_list:
     run_trial("numerical", pair)
 
 welcome_screen_physical.present()
-exp.keyboard.wait()
+exp.keyboard.wait(config.KEY_START)
 
 for pair in physical_task_list:
     run_trial("physical", pair)
 
-# TODO: practice trials, the physical task, blocks and counterbalancing
+# TODO: practice trials, blocks and counterbalancing
 
 xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)

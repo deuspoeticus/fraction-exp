@@ -1,4 +1,4 @@
-from expyriment.misc.constants import K_LEFT, K_RIGHT
+from expyriment.misc.constants import K_LEFT, K_RIGHT, K_SPACE
 
 EXPERIMENT_NAME ="Fraction Matching Experiment"
 BACKGROUND = (255, 255, 255)
@@ -7,6 +7,12 @@ FOREGROUND = (0, 0, 0)
 # Response keys: left arrow = "same", right arrow = "different"
 KEY_SAME = K_LEFT
 KEY_DIFFERENT = K_RIGHT
+KEY_START = K_SPACE  # starts a task from its instruction screen
+
+# How the keys are named in the instructions; keep in sync with the keys above.
+KEY_SAME_LABEL = "LEFT arrow key"
+KEY_DIFFERENT_LABEL = "RIGHT arrow key"
+KEY_START_LABEL = "space bar"
 
 # Fonts (paper: Arial vs Brush). The first candidate that is installed is used;
 # the others are look-alike fallbacks for machines without the originals.
