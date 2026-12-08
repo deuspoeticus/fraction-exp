@@ -1,28 +1,13 @@
-# fraction task 
+# fraction task
 # purpose is to test subject in matching fractions of both numerical and physical (graphic).
 
-#expy imports 
-import os
-import random
-import expyriment as xpy
-# intitialize the experiment
-
-# constants later convert to config file 
-# read me file for the experiment
-
-identical_list = [[1/2,1/2], [2/3, 2/3], [1/4, 1/4], [3/4, 3/4], [1/3, 1/3], [2/5, 2/5], [3/5, 3/5], [1/5, 1/5], [4/5, 4/5], [1/6, 1/6], [5/6, 5/6], [1/8, 1/8], [7/8, 7/8], [1/10, 1/10], [9/10, 9/10]]
-equal_list = []
-different_list =[]
-
-### Code ###
-##
-import os
 import config
 import random
 import expyriment as xpy
 from itertools import combinations
 
 xpy.control.set_develop_mode()
+xpy.control.defaults.window_mode = False  # full screen, even in develop mode
 
 exp = xpy.design.Experiment(
     name=config.EXPERIMENT_NAME,
@@ -34,10 +19,15 @@ exp.data_variable_names = [
     "pair_type",
     "frac_left",
     "frac_right",
+    "font_left",
+    "font_right",
+    "bar_left",
+    "bar_right",
     "response",
     "correct",
     "rt_ms",
 ]
+xpy.control.initialize(exp)
 
 
 # Keep each fraction as (numerator, denominator) so its written form is preserved.
@@ -68,60 +58,66 @@ for left, right in combinations(fractions, 2):
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
 numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
 random.shuffle(numerical_task_list)
-for pair in numerical_task_list:
-    xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
 #create randomized list of 140 identical, 70 equal, and 70 different fractions for the physical task
 physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
 random.shuffle(physical_task_list)
-for pair in physical_task_list:
-    xpy.stimuli.TextScreen(size=(800, 800), heading="Fraction Pair", text=f"{pair[0]} / {pair[1]}").present()
 
+if config.TOY_MODE:
+    numerical_task_list = random.sample(config.TOY_NUMERICAL_PAIRS, len(config.TOY_NUMERICAL_PAIRS))
+    physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS))
 
+#physical task loop 140 indentical, 70 equal, 70 different
+# numerical task loop 70 indentical, 70 equal, 140s different
 # fixation cross
-fixation_cross = xpy.stimuli.TextScreen(size=(20, 20), heading="+", text="")
 
-# NOTE for Jens: the instruction screens below use "identical / equal / different"
-# wording, but the task in the paper (and the README) is a plain same/different judgment.
-# Left arrow = "same", right arrow = "different" in both tasks (config.KEY_SAME / KEY_DIFFERENT).
-# Only the rule for what counts as "same" differs between the physical and numerical task.
-# The screens and the "left/right button" wording should be rewritten to match.
+fixation_cross = xpy.stimuli.FixCross(size=(30, 30), line_width=3)
+fixation_cross.preload()
+blank_screen = xpy.stimuli.BlankScreen()
+blank_screen.preload()
+
+# Instruction screens: at most 800 px wide (readable line length), and at most
+# 4/5 of the screen in each direction so headings are never pushed off-screen.
+screen_width, screen_height = exp.screen.size
+INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 
 #welcome screen and instructions numerical representation of fractions
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the the first part of the experiment",
-     text="In this experiment, you will be presented with a series of fractions. "
-     "Your task is to determine whether the same or  different. "
-     "Press the left arrow if you saw the same (identical or equal) fractions, "
-     "or the right arrow if you saw different fractions. "
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the first part of the experiment",
+     text="In this part, you will be presented with a series of fraction pairs. "
+     "Your task is to decide whether the two fractions have the same value. "
+     f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
+     f"or the {config.KEY_DIFFERENT_LABEL} if their values are different (e.g. 1/2 and 3/5). "
+     "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     "Press any key to begin the experiment.")
+     f"Press the {config.KEY_START_LABEL} to begin.")
 
-# welcome screen and instructions for physical representation of fractions 
-welcome_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="Welcome to the  second part of the experiment",
-     text="In this experiment, you will be presented with a series of fractions represented as physical objects. "
-     "Your task is to determine whether the fractions are the same or different. "
-     "Press the left arrow if you saw identical fractions, "
-     "or the right arrow if you saw different fractions. "
+# welcome screen and instructions for physical representation of fractions
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment",
+     text="In this part, you will be presented with a series of fraction pairs. "
+     "Your task is to decide whether the two fractions are written with exactly the same numbers. "
+     f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
+     f"or the {config.KEY_DIFFERENT_LABEL} in all other cases, even if their values are equal (e.g. 1/2 and 2/4, or 1/2 and 3/5). "
+     "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     "Press any key to begin the experiment.")
+     f"Press the {config.KEY_START_LABEL} to begin.")
 
 #response screen for physical and numerical representation of fractions
-response_screen_physical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?", 
-     text="Press the left arrow if you saw identical fractions,"
-     " or the right arrow if you saw equal or different fractions.")
-response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="What did you see?", 
-     text="Press the left arrow if you saw identical or equal fractions,"
-     " or the right arrow if you saw different fractions.")
+response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
+     text=f"Press the {config.KEY_SAME_LABEL} if the fractions were written with the same numbers,"
+     f" or the {config.KEY_DIFFERENT_LABEL} if they were not.")
+
+response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
+     text=f"Press the {config.KEY_SAME_LABEL} if the fractions had the same value,"
+     f" or the {config.KEY_DIFFERENT_LABEL} if their values were different.")
 
 
 #participant input
- #right arrow key for match
- #left arrow key for no match
+ #left arrow key for same
+ #right arrow key for different
 
 
 ##
 ###
-
 
 # data collection
  # (trial number, fraction presented, fraction matched, response time, correct/incorrect)
@@ -129,3 +125,147 @@ response_screen_numerical = xpy.stimuli.TextScreen(size=(800, 800), heading="Wha
 # setup the experiment for physical representation of fractions
 
 # setup the experiment for numerical representation of fractions
+
+
+### Trial ###
+# Timing from the paper (Exp. 1): fixation 300 -> blank 200 -> pair until
+# response or 5000 -> blank 200 before the next trial.
+FIXATION_MS = 300
+BLANK_MS = 200
+MAX_RESPONSE_MS = 5000
+ITI_MS = 200
+FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
+FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
+FRACTION_TEXT_SIZE = 48
+BAR_THICKNESS = 3
+BAR_PADDING = 16  # horizontal bar extends this far past the wider number
+BAR_GAP = 6  # vertical space between the horizontal bar and each number
+
+
+def resolve_font(candidates):
+    """Return the file of the first installed font in candidates."""
+    for name in candidates:
+        path = xpy.misc.find_font(name)
+        if path:
+            return path
+    raise RuntimeError(f"None of these fonts is installed: {candidates}")
+
+
+FONTS = {
+    "sans": resolve_font(config.FONT_SANS_CANDIDATES),
+    "script": resolve_font(config.FONT_SCRIPT_CANDIDATES),
+}
+exp.add_experiment_info([f"font_{style}: {path}" for style, path in FONTS.items()])
+
+
+def fraction_text(fraction):
+    numerator, denominator = fraction
+    return f"{numerator}/{denominator}"
+
+
+def make_fraction(fraction, font, bar, x):
+    """Draw one fraction in its own box, centred at (x, 0).
+
+    bar is "horizontal" (numerator over denominator) or "oblique" (a/b).
+    """
+    numerator, denominator = fraction
+    box = xpy.stimuli.Canvas(size=(FRACTION_BOX, FRACTION_BOX),
+                             position=(x, 0), colour=config.BACKGROUND)
+    text_style = dict(text_font=FONTS[font], text_size=FRACTION_TEXT_SIZE,
+                      text_colour=config.FOREGROUND)
+
+    if bar == "oblique":
+        xpy.stimuli.TextLine(f"{numerator}/{denominator}", **text_style).plot(box)
+        return box
+
+    top = xpy.stimuli.TextLine(str(numerator), **text_style)
+    bottom = xpy.stimuli.TextLine(str(denominator), **text_style)
+    shift = max(top.surface_size[1], bottom.surface_size[1]) // 2 + BAR_GAP
+    top.position = (0, shift)
+    bottom.position = (0, -shift)
+    half_width = max(top.surface_size[0], bottom.surface_size[0]) // 2 + BAR_PADDING // 2
+    xpy.stimuli.Line((-half_width, 0), (half_width, 0), line_width=BAR_THICKNESS,
+                     colour=config.FOREGROUND).plot(box)
+    top.plot(box)
+    bottom.plot(box)
+    return box
+
+
+def get_pair_type(pair):
+    (a, b), (c, d) = pair
+    if pair[0] == pair[1]:
+        return "identical"
+    if a * d == c * b:
+        return "equivalent"
+    return "different"
+
+
+def run_trial(task, pair):
+    """Show fixation, then both fractions; wait for same/different and log it."""
+    left, right = pair
+    pair_type = get_pair_type(pair)
+
+    # Paper: the two fractions of a pair always differ in font and in bar,
+    # so they can't be matched on looks alone. Which side gets which is random.
+    font_left, font_right = random.sample(["sans", "script"], 2)
+    bar_left, bar_right = random.sample(["horizontal", "oblique"], 2)
+
+    screen = xpy.stimuli.BlankScreen()
+    make_fraction(left, font_left, bar_left, -FRACTION_OFFSET).plot(screen)
+    make_fraction(right, font_right, bar_right, FRACTION_OFFSET).plot(screen)
+    screen.preload()
+
+    # present() returns how long drawing took; subtract it so each screen
+    # stays up for its nominal duration.
+    exp.clock.wait(FIXATION_MS - fixation_cross.present())
+    exp.clock.wait(BLANK_MS - blank_screen.present())
+    screen.present()
+    key, rt = exp.keyboard.wait(keys=[config.KEY_SAME, config.KEY_DIFFERENT],
+                                duration=MAX_RESPONSE_MS)
+    exp.clock.wait(ITI_MS - blank_screen.present())
+
+    if task == "physical":
+        is_same = pair_type == "identical"
+    else:  # numerical
+        is_same = pair_type != "different"
+
+    if key is None:  # no answer within MAX_RESPONSE_MS
+        response, correct, rt = "none", False, "NA"
+    else:
+        said_same = key == config.KEY_SAME
+        response = "same" if said_same else "different"
+        correct = said_same == is_same
+
+    exp.data.add([
+        task,
+        pair_type,
+        fraction_text(left),
+        fraction_text(right),
+        font_left,
+        font_right,
+        bar_left,
+        bar_right,
+        response,
+        correct,
+        rt,
+    ])
+
+
+### Run ###
+xpy.control.start(exp)
+
+welcome_screen_numerical.present()
+exp.keyboard.wait(config.KEY_START)
+
+for pair in numerical_task_list:
+    run_trial("numerical", pair)
+
+welcome_screen_physical.present()
+exp.keyboard.wait(config.KEY_START)
+
+for pair in physical_task_list:
+    run_trial("physical", pair)
+
+# TODO: practice trials, blocks and counterbalancing
+
+xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)
