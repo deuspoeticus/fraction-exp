@@ -28,7 +28,7 @@ KEY_START_LABEL = "space bar"
 # Fonts (paper: Arial vs Brush). The first candidate that is installed is used;
 # the others are look-alike fallbacks for machines without the originals.
 FONT_SANS_CANDIDATES = ["Arial", "Liberation Sans", "FreeSans"]
-FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Z003", "URW Chancery L"]
+FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Segoe Script", "Z003", "URW Chancery L"]
 
 # Toy mode: run a few hand-picked pairs per task instead of the full 280,
 # for quickly testing the flow. Set to False for real sessions.
