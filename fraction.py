@@ -108,15 +108,6 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading=
      "Please respond as quickly and accurately as possible. "
      f"Press the {config.KEY_START_LABEL} to begin.")
 
-#response screen for physical and numerical representation of fractions
-response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text=f"Press the {config.KEY_SAME_LABEL} if the fractions were written with the same numbers,"
-     f" or the {config.KEY_DIFFERENT_LABEL} if they were not.")
-
-response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text=f"Press the {config.KEY_SAME_LABEL} if the fractions had the same value,"
-     f" or the {config.KEY_DIFFERENT_LABEL} if their values were different.")
-
 
 #participant input
  #left arrow key for same
