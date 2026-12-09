@@ -47,20 +47,28 @@ for left, right in combinations(fractions, 2):
     a, b = left
     c, d = right
 
-    if random.random() < 0.5:
-        left, right = right, left
-
     if a * d == c * b:
+        if random.random() < 0.5:
+            left, right = right, left
         equal_list.append((left, right))
     else:
-        different_list.append((left, right))
+        # Store the larger fraction first until each task assigns display sides.
+        different_list.append((left, right) if a * d > c * b else (right, left))
+
+
+def sample_different_pairs(count):
+    """Sample distinct pairs and put the larger fraction on each side equally often."""
+    pairs = random.sample(different_list, count)
+    midpoint = count // 2
+    return pairs[:midpoint] + [(right, left) for left, right in pairs[midpoint:]]
+
 
 # create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
-numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + random.sample(different_list, 140)
+numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + sample_different_pairs(140)
 random.shuffle(numerical_task_list)
 
 #create randomized list of 140 identical, 70 equal, and 70 different fractions for the physical task
-physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
+physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + sample_different_pairs(70)
 random.shuffle(physical_task_list)
 
 # Toy mode set up
