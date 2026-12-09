@@ -85,10 +85,6 @@ if config.TOY_MODE:
     physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS)) # toy physical task list
     toy_tag = " [TOY MODE]" # label to indicate toy mode
 
-# physical task loop 140 indentical, 70 equal, 70 different
-# numerical task loop 70 indentical, 70 equal, 140s different
-# fixation cross
-
 fixation_cross = xpy.stimuli.FixCross(size=(30, 30), line_width=3)
 fixation_cross.preload()
 blank_screen = xpy.stimuli.BlankScreen()
@@ -99,9 +95,6 @@ blank_screen.preload()
 screen_width, screen_height = exp.screen.size
 INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 
-# Add label to indicate toy mode
-
-# welcome screen and instructions numerical representation of fractions
 welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Numerical matching" + toy_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions have the same value. "
@@ -120,32 +113,6 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading=
      "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
      f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
-
-#response screen for physical and numerical representation of fractions
-response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text=f"Press the {config.KEY_SAME_LABEL} if the fractions were written with the same numbers,"
-     f" or the {config.KEY_DIFFERENT_LABEL} if they were not.")
-
-response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
-     text=f"Press the {config.KEY_SAME_LABEL} if the fractions had the same value,"
-     f" or the {config.KEY_DIFFERENT_LABEL} if their values were different.")
-
-
-#participant input
- #left arrow key for same
- #right arrow key for different
-
-
-##
-###
-
-# data collection
- # (trial number, fraction presented, fraction matched, response time, correct/incorrect)
-
-# setup the experiment for physical representation of fractions
-
-# setup the experiment for numerical representation of fractions
-
 
 ### Trial ###
 BAR_THICKNESS = 3

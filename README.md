@@ -5,7 +5,7 @@ Gabriel, Szucs & Content (2013), *The mental representations of fractions: adult
 
 ## Task
 
-Two fractions appear side by side. Participants press the **left arrow** for "same" or the **right arrow** for "different".
+Two fractions appear side by side. Participants press the **left arrow** for "same" or the **right arrow** for "different". The original study used **M** and **Q** respectively on an AZERTY keyboard.
 
 - **Physical matching:** "same" only if both fractions have identical numerator and denominator (1/2 – 1/2).
 - **Numerical matching:** "same" if both fractions have the same value (1/2 – 1/2 and 1/2 – 2/4).
@@ -20,8 +20,8 @@ Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Od
 
 ## Stimuli
 
-- Proper fractions only (value < 1).
-- Numerators 1–17, denominators 2–18, no denominator 10.
+- Experimental trials use proper fractions with numerators 1–17 and denominators 2–18, excluding 10. Practice uses denominators 10, 19, 20, and 40.
+- In a full run, each task samples its Identical and Equivalent pairs without replacement from 144 and 96 candidates, respectively. Different pairs are sampled without matching numerical distances across tasks.
 
 ## Setup
 
