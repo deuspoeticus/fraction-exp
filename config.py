@@ -4,6 +4,17 @@ EXPERIMENT_NAME ="Fraction Matching Experiment"
 BACKGROUND = (255, 255, 255)
 FOREGROUND = (0, 0, 0)
 
+# Timing from the paper (Exp. 1): fixation 300 -> blank 200 -> pair until
+# response or 5000 -> blank 200 before the next trial.
+FIXATION_MS = 300
+BLANK_MS = 200
+MAX_RESPONSE_MS = 5000
+ITI_MS = 200
+
+FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
+FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
+FRACTION_TEXT_SIZE = 48
+
 # Response keys: left arrow = "same", right arrow = "different"
 KEY_SAME = K_LEFT
 KEY_DIFFERENT = K_RIGHT

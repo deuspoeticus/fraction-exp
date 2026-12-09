@@ -135,15 +135,6 @@ response_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, headin
 
 
 ### Trial ###
-# Timing from the paper (Exp. 1): fixation 300 -> blank 200 -> pair until
-# response or 5000 -> blank 200 before the next trial.
-FIXATION_MS = 300
-BLANK_MS = 200
-MAX_RESPONSE_MS = 5000
-ITI_MS = 200
-FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
-FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
-FRACTION_TEXT_SIZE = 48
 BAR_THICKNESS = 3
 BAR_PADDING = 16  # horizontal bar extends this far past the wider number
 BAR_GAP = 6  # vertical space between the horizontal bar and each number
@@ -176,9 +167,9 @@ def make_fraction(fraction, font, bar, x):
     bar is "horizontal" (numerator over denominator) or "oblique" (a/b).
     """
     numerator, denominator = fraction
-    box = xpy.stimuli.Canvas(size=(FRACTION_BOX, FRACTION_BOX),
+    box = xpy.stimuli.Canvas(size=(config.FRACTION_BOX, config.FRACTION_BOX),
                              position=(x, 0), colour=config.BACKGROUND)
-    text_style = dict(text_font=FONTS[font], text_size=FRACTION_TEXT_SIZE,
+    text_style = dict(text_font=FONTS[font], text_size=config.FRACTION_TEXT_SIZE,
                       text_colour=config.FOREGROUND)
 
     if bar == "oblique":
@@ -218,25 +209,25 @@ def run_trial(task, pair):
     bar_left, bar_right = random.sample(["horizontal", "oblique"], 2)
 
     screen = xpy.stimuli.BlankScreen()
-    make_fraction(left, font_left, bar_left, -FRACTION_OFFSET).plot(screen)
-    make_fraction(right, font_right, bar_right, FRACTION_OFFSET).plot(screen)
+    make_fraction(left, font_left, bar_left, -config.FRACTION_OFFSET).plot(screen)
+    make_fraction(right, font_right, bar_right, config.FRACTION_OFFSET).plot(screen)
     screen.preload()
 
     # present() returns how long drawing took; subtract it so each screen
     # stays up for its nominal duration.
-    exp.clock.wait(FIXATION_MS - fixation_cross.present())
-    exp.clock.wait(BLANK_MS - blank_screen.present())
+    exp.clock.wait(config.FIXATION_MS - fixation_cross.present())
+    exp.clock.wait(config.BLANK_MS - blank_screen.present())
     screen.present()
     key, rt = exp.keyboard.wait(keys=[config.KEY_SAME, config.KEY_DIFFERENT],
-                                duration=MAX_RESPONSE_MS)
-    exp.clock.wait(ITI_MS - blank_screen.present())
+                                duration=config.MAX_RESPONSE_MS)
+    exp.clock.wait(config.ITI_MS - blank_screen.present())
 
     if task == "physical":
         is_same = pair_type == "identical"
     else:  # numerical
         is_same = pair_type != "different"
 
-    if key is None:  # no answer within MAX_RESPONSE_MS
+    if key is None:  # no answer within config.MAX_RESPONSE_MS
         response, correct, rt = "none", False, "NA"
     else:
         said_same = key == config.KEY_SAME
