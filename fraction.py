@@ -6,7 +6,8 @@ import random
 import expyriment as xpy
 from itertools import combinations
 
-xpy.control.set_develop_mode()
+if config.TOY_MODE:
+    xpy.control.set_develop_mode()
 xpy.control.defaults.window_mode = False  # full screen, even in develop mode
 
 exp = xpy.design.Experiment(

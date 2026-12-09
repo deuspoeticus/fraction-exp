@@ -26,9 +26,11 @@ Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Od
 ## Setup
 
 ```
-pip install expyriment
+python -m pip install -r requirements.txt
 python fraction.py
 ```
+
+The default toy run enables Expyriment development mode and uses four experimental trials per task. Set `TOY_MODE = False` in `config.py` to run the full experiment in normal mode. Both modes include ten practice trials per task.
 
 ## Files
 
