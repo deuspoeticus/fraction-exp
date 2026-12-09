@@ -63,11 +63,16 @@ random.shuffle(numerical_task_list)
 physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + random.sample(different_list, 70)
 random.shuffle(physical_task_list)
 
-if config.TOY_MODE:
-    numerical_task_list = random.sample(config.TOY_NUMERICAL_PAIRS, len(config.TOY_NUMERICAL_PAIRS))
-    physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS))
+# Toy mode set up
+toy_tag = "" # empty string if toy mode is false
 
-#physical task loop 140 indentical, 70 equal, 70 different
+if config.TOY_MODE:
+    print("WARNING: TOY_MODE is True: running short test session, not the full experiment.") # warning message
+    numerical_task_list = random.sample(config.TOY_NUMERICAL_PAIRS, len(config.TOY_NUMERICAL_PAIRS)) # toy numerical task list
+    physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS)) # toy physical task list
+    toy_tag = " [TOY MODE]" # label to indicate toy mode
+
+# physical task loop 140 indentical, 70 equal, 70 different
 # numerical task loop 70 indentical, 70 equal, 140s different
 # fixation cross
 
@@ -81,8 +86,10 @@ blank_screen.preload()
 screen_width, screen_height = exp.screen.size
 INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 
-#welcome screen and instructions numerical representation of fractions
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the first part of the experiment",
+# Add label to indicate toy mode
+
+# welcome screen and instructions numerical representation of fractions
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the first part of the experiment" + toy_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions have the same value. "
      f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
@@ -92,7 +99,7 @@ welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading
      f"Press the {config.KEY_START_LABEL} to begin.")
 
 # welcome screen and instructions for physical representation of fractions
-welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment",
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment" + toy_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions are written with exactly the same numbers. "
      f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
