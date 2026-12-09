@@ -29,6 +29,7 @@ exp.data_variable_names = [
     "phase",
     "block",
     "trial_in_block",
+    "task_order",
 ]
 xpy.control.initialize(exp)
 
@@ -100,7 +101,7 @@ INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 # Add label to indicate toy mode
 
 # welcome screen and instructions numerical representation of fractions
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the first part of the experiment" + toy_tag,
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Numerical matching" + toy_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions have the same value. "
      f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
@@ -110,7 +111,7 @@ welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading
      f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
 
 # welcome screen and instructions for physical representation of fractions
-welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment" + toy_tag,
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Physical matching" + toy_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions are written with exactly the same numbers. "
      f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
@@ -260,16 +261,22 @@ def run_trial(task, pair, phase, block, trial_in_block):
         phase,
         block,
         trial_in_block,
+        task_order,
     ])
 
 
 ### Run ###
-xpy.control.start(exp)
+xpy.control.start()
 
-for task, instructions, trials in [
+tasks = [
     ("numerical", welcome_screen_numerical, numerical_task_list),
     ("physical", welcome_screen_physical, physical_task_list),
-]:
+]
+if exp.subject % 2 == 0:
+    tasks.reverse()
+task_order = "_then_".join(task for task, _, _ in tasks)
+
+for task, instructions, trials in tasks:
     instructions.present()
     exp.keyboard.wait(config.KEY_START)
     practice = random.sample(config.PRACTICE_PAIRS, len(config.PRACTICE_PAIRS))
@@ -291,7 +298,5 @@ for task, instructions, trials in [
             exp.keyboard.wait(config.KEY_START)
         for trial_number, pair in enumerate(pairs, start=1):
             run_trial(task, pair, "experimental", block, trial_number)
-
-# TODO: task-order counterbalancing
 
 xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)

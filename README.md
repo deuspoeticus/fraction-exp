@@ -16,7 +16,7 @@ Two fractions appear side by side. Participants press the **left arrow** for "sa
 | Equivalent | 1/2 – 2/4 | 70            | 70             |
 | Different  | 1/2 – 3/5 | 70            | 140            |
 
-Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Task order is counterbalanced.
+Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Odd participant IDs start with numerical matching, and even IDs start with physical matching. Each data row records the assigned sequence in `task_order`.
 
 ## Stimuli
 
