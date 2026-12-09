@@ -27,6 +27,8 @@ exp.data_variable_names = [
     "correct",
     "rt_ms",
     "phase",
+    "block",
+    "trial_in_block",
 ]
 xpy.control.initialize(exp)
 
@@ -207,7 +209,7 @@ def get_pair_type(pair):
     return "different"
 
 
-def run_trial(task, pair, phase="experimental"):
+def run_trial(task, pair, phase, block, trial_in_block):
     """Show fixation, then both fractions; wait for same/different and log it."""
     left, right = pair
     pair_type = get_pair_type(pair)
@@ -256,6 +258,8 @@ def run_trial(task, pair, phase="experimental"):
         correct,
         rt,
         phase,
+        block,
+        trial_in_block,
     ])
 
 
@@ -269,17 +273,25 @@ for task, instructions, trials in [
     instructions.present()
     exp.keyboard.wait(config.KEY_START)
     practice = random.sample(config.PRACTICE_PAIRS, len(config.PRACTICE_PAIRS))
-    for pair in practice:
-        run_trial(task, pair, phase="practice")
+    for trial_number, pair in enumerate(practice, start=1):
+        run_trial(task, pair, "practice", 0, trial_number)
 
     xpy.stimuli.TextScreen(
         size=INSTRUCTION_SIZE, heading="Practice complete",
         text=f"Press the {config.KEY_START_LABEL} to begin the {task} matching trials.",
     ).present()
     exp.keyboard.wait(config.KEY_START)
-    for pair in trials:
-        run_trial(task, pair)
+    midpoint = len(trials) // 2
+    for block, pairs in enumerate((trials[:midpoint], trials[midpoint:]), start=1):
+        if block == 2:
+            xpy.stimuli.TextScreen(
+                size=INSTRUCTION_SIZE, heading="Block 1 complete",
+                text=f"Take a short break. Press the {config.KEY_START_LABEL} when you are ready for block 2.",
+            ).present()
+            exp.keyboard.wait(config.KEY_START)
+        for trial_number, pair in enumerate(pairs, start=1):
+            run_trial(task, pair, "experimental", block, trial_number)
 
-# TODO: blocks and task-order counterbalancing
+# TODO: task-order counterbalancing
 
 xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)
