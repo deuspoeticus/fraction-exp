@@ -34,6 +34,20 @@ FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Z003", "URW Chance
 # for quickly testing the flow. Set to False for real sessions.
 TOY_MODE = True
 
+# Reconstructed practice items using the paper's training denominators.
+PRACTICE_PAIRS = [
+    ((3, 10), (3, 10)),
+    ((7, 19), (7, 19)),
+    ((9, 20), (9, 20)),
+    ((1, 10), (2, 20)),
+    ((6, 40), (3, 20)),
+    ((4, 10), (16, 40)),
+    ((5, 19), (5, 20)),
+    ((7, 40), (9, 40)),
+    ((8, 10), (11, 20)),
+    ((2, 19), (13, 40)),
+]
+
 # (numerator, denominator) pairs, same identical:equivalent:different mix as the real lists
 TOY_NUMERICAL_PAIRS = [
     ((1, 2), (1, 2)),   # identical

@@ -26,6 +26,7 @@ exp.data_variable_names = [
     "response",
     "correct",
     "rt_ms",
+    "phase",
 ]
 xpy.control.initialize(exp)
 
@@ -104,7 +105,7 @@ welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading
      f"or the {config.KEY_DIFFERENT_LABEL} if their values are different (e.g. 1/2 and 3/5). "
      "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     f"Press the {config.KEY_START_LABEL} to begin.")
+     f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
 
 # welcome screen and instructions for physical representation of fractions
 welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Welcome to the second part of the experiment" + toy_tag,
@@ -114,7 +115,7 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading=
      f"or the {config.KEY_DIFFERENT_LABEL} in all other cases, even if their values are equal (e.g. 1/2 and 2/4, or 1/2 and 3/5). "
      "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     f"Press the {config.KEY_START_LABEL} to begin.")
+     f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
 
 #response screen for physical and numerical representation of fractions
 response_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="What did you see?",
@@ -206,7 +207,7 @@ def get_pair_type(pair):
     return "different"
 
 
-def run_trial(task, pair):
+def run_trial(task, pair, phase="experimental"):
     """Show fixation, then both fractions; wait for same/different and log it."""
     left, right = pair
     pair_type = get_pair_type(pair)
@@ -254,24 +255,31 @@ def run_trial(task, pair):
         response,
         correct,
         rt,
+        phase,
     ])
 
 
 ### Run ###
 xpy.control.start(exp)
 
-welcome_screen_numerical.present()
-exp.keyboard.wait(config.KEY_START)
+for task, instructions, trials in [
+    ("numerical", welcome_screen_numerical, numerical_task_list),
+    ("physical", welcome_screen_physical, physical_task_list),
+]:
+    instructions.present()
+    exp.keyboard.wait(config.KEY_START)
+    practice = random.sample(config.PRACTICE_PAIRS, len(config.PRACTICE_PAIRS))
+    for pair in practice:
+        run_trial(task, pair, phase="practice")
 
-for pair in numerical_task_list:
-    run_trial("numerical", pair)
+    xpy.stimuli.TextScreen(
+        size=INSTRUCTION_SIZE, heading="Practice complete",
+        text=f"Press the {config.KEY_START_LABEL} to begin the {task} matching trials.",
+    ).present()
+    exp.keyboard.wait(config.KEY_START)
+    for pair in trials:
+        run_trial(task, pair)
 
-welcome_screen_physical.present()
-exp.keyboard.wait(config.KEY_START)
-
-for pair in physical_task_list:
-    run_trial("physical", pair)
-
-# TODO: practice trials, blocks and counterbalancing
+# TODO: blocks and task-order counterbalancing
 
 xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)
