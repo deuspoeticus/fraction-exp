@@ -30,9 +30,8 @@ KEY_START_LABEL = "space bar"
 FONT_SANS_CANDIDATES = ["Arial", "Liberation Sans", "FreeSans"]
 FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Segoe Script", "Z003", "URW Chancery L"]
 
-# Toy mode: run a few hand-picked pairs per task instead of the full 280,
-# for quickly testing the flow. Set to False for real sessions.
-TOY_MODE = True
+# Experimental trials per task: toy = 4, pilot = 32, full = 280.
+RUN_MODE = "pilot"
 
 # Reconstructed practice items using the paper's training denominators.
 PRACTICE_PAIRS = [

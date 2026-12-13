@@ -16,7 +16,7 @@ Two fractions appear side by side. Participants press the **left arrow** for "sa
 | Equivalent | 1/2 – 2/4 | 70            | 70             |
 | Different  | 1/2 – 3/5 | 70            | 140            |
 
-Each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Odd participant IDs start with numerical matching, and even IDs start with physical matching. Each data row records the assigned sequence in `task_order`.
+In the full run, each task starts with 10 practice trials, followed by 2 blocks of 140 trials. Odd participant IDs start with numerical matching, and even IDs start with physical matching. Each data row records the assigned sequence in `task_order`.
 
 ## Stimuli
 
@@ -30,7 +30,7 @@ python -m pip install -r requirements.txt
 python fraction.py
 ```
 
-The default toy run enables Expyriment development mode and uses four experimental trials per task. Set `TOY_MODE = False` in `config.py` to run the full experiment in normal mode. Both modes include ten practice trials per task.
+The default pilot run gives each task two practice trials and two blocks of 16 experimental trials. For analysis, select rows with `run_mode` equal to `pilot` and `phase` equal to `experimental` (64 rows per complete session). Set `RUN_MODE` in `config.py` to `"full"` for the full experiment or `"toy"` for four hand-picked experimental trials per task in development mode.
 
 ## Files
 

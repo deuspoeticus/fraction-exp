@@ -6,7 +6,9 @@ import random
 import expyriment as xpy
 from itertools import combinations
 
-if config.TOY_MODE:
+if config.RUN_MODE not in ("toy", "pilot", "full"):
+    raise ValueError("RUN_MODE must be toy, pilot, or full")
+if config.RUN_MODE == "toy":
     xpy.control.set_develop_mode()
 xpy.control.defaults.window_mode = False  # full screen, even in develop mode
 
@@ -31,6 +33,7 @@ exp.data_variable_names = [
     "block",
     "trial_in_block",
     "task_order",
+    "run_mode",
 ]
 xpy.control.initialize(exp)
 
@@ -68,22 +71,21 @@ def sample_different_pairs(count):
     return pairs[:midpoint] + [(right, left) for left, right in pairs[midpoint:]]
 
 
-# create randomized list of 70 identical, 70 equal, and 140 different fractions for the numerical task
-numerical_task_list = random.sample(identical_list, 70) + random.sample(equal_list, 70) + sample_different_pairs(140)
+if config.RUN_MODE == "toy":
+    numerical_task_list = list(config.TOY_NUMERICAL_PAIRS)
+    physical_task_list = list(config.TOY_PHYSICAL_PAIRS)
+else:
+    quarter = 8 if config.RUN_MODE == "pilot" else 70
+    numerical_task_list = (random.sample(identical_list, quarter)
+                           + random.sample(equal_list, quarter)
+                           + sample_different_pairs(2 * quarter))
+    physical_task_list = (random.sample(identical_list, 2 * quarter)
+                          + random.sample(equal_list, quarter)
+                          + sample_different_pairs(quarter))
 random.shuffle(numerical_task_list)
-
-#create randomized list of 140 identical, 70 equal, and 70 different fractions for the physical task
-physical_task_list = random.sample(identical_list, 140) + random.sample(equal_list, 70) + sample_different_pairs(70)
 random.shuffle(physical_task_list)
-
-# Toy mode set up
-toy_tag = "" # empty string if toy mode is false
-
-if config.TOY_MODE:
-    print("WARNING: TOY_MODE is True: running short test session, not the full experiment.") # warning message
-    numerical_task_list = random.sample(config.TOY_NUMERICAL_PAIRS, len(config.TOY_NUMERICAL_PAIRS)) # toy numerical task list
-    physical_task_list = random.sample(config.TOY_PHYSICAL_PAIRS, len(config.TOY_PHYSICAL_PAIRS)) # toy physical task list
-    toy_tag = " [TOY MODE]" # label to indicate toy mode
+mode_tag = "" if config.RUN_MODE == "full" else f" [{config.RUN_MODE.upper()} MODE]"
+practice_count = 2 if config.RUN_MODE == "pilot" else len(config.PRACTICE_PAIRS)
 
 fixation_cross = xpy.stimuli.FixCross(size=(30, 30), line_width=3)
 fixation_cross.preload()
@@ -95,24 +97,24 @@ blank_screen.preload()
 screen_width, screen_height = exp.screen.size
 INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
 
-welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Numerical matching" + toy_tag,
+welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Numerical matching" + mode_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions have the same value. "
      f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
      f"or the {config.KEY_DIFFERENT_LABEL} if their values are different (e.g. 1/2 and 3/5). "
      "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
+     f"Press the {config.KEY_START_LABEL} to begin {practice_count} practice trials.")
 
 # welcome screen and instructions for physical representation of fractions
-welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Physical matching" + toy_tag,
+welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Physical matching" + mode_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
      "Your task is to decide whether the two fractions are written with exactly the same numbers. "
      f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
      f"or the {config.KEY_DIFFERENT_LABEL} in all other cases, even if their values are equal (e.g. 1/2 and 2/4, or 1/2 and 3/5). "
      "The two fractions are always written in different styles; please ignore the style. "
      "Please respond as quickly and accurately as possible. "
-     f"Press the {config.KEY_START_LABEL} to begin 10 practice trials.")
+     f"Press the {config.KEY_START_LABEL} to begin {practice_count} practice trials.")
 
 ### Trial ###
 BAR_THICKNESS = 3
@@ -178,6 +180,24 @@ def get_pair_type(pair):
     return "different"
 
 
+def expects_same(task, pair_type):
+    if task == "physical":
+        return pair_type == "identical"
+    return pair_type != "different"
+
+
+def practice_pairs(task):
+    if config.RUN_MODE == "pilot":
+        by_response = {True: [], False: []}
+        for pair in config.PRACTICE_PAIRS:
+            by_response[expects_same(task, get_pair_type(pair))].append(pair)
+        pairs = [random.choice(group) for group in by_response.values()]
+    else:
+        pairs = list(config.PRACTICE_PAIRS)
+    random.shuffle(pairs)
+    return pairs
+
+
 def run_trial(task, pair, phase, block, trial_in_block):
     """Show fixation, then both fractions; wait for same/different and log it."""
     left, right = pair
@@ -202,10 +222,7 @@ def run_trial(task, pair, phase, block, trial_in_block):
                                 duration=config.MAX_RESPONSE_MS)
     exp.clock.wait(config.ITI_MS - blank_screen.present())
 
-    if task == "physical":
-        is_same = pair_type == "identical"
-    else:  # numerical
-        is_same = pair_type != "different"
+    is_same = expects_same(task, pair_type)
 
     if key is None:  # no answer within config.MAX_RESPONSE_MS
         response, correct, rt = "none", False, "NA"
@@ -230,6 +247,7 @@ def run_trial(task, pair, phase, block, trial_in_block):
         block,
         trial_in_block,
         task_order,
+        config.RUN_MODE,
     ])
 
 
@@ -247,7 +265,7 @@ task_order = "_then_".join(task for task, _, _ in tasks)
 for task, instructions, trials in tasks:
     instructions.present()
     exp.keyboard.wait(config.KEY_START)
-    practice = random.sample(config.PRACTICE_PAIRS, len(config.PRACTICE_PAIRS))
+    practice = practice_pairs(task)
     for trial_number, pair in enumerate(practice, start=1):
         run_trial(task, pair, "practice", 0, trial_number)
 
