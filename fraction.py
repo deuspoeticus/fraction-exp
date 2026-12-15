@@ -17,7 +17,9 @@ exp = xpy.design.Experiment(
     background_colour=config.BACKGROUND,
     foreground_colour=config.FOREGROUND,
 )
-exp.data_variable_names = [
+# Columns of the data file, in order. Each trial's row is built as a dict with
+# exactly these keys (see save_trial), so names and values cannot get out of step.
+DATA_COLUMNS = [
     "task",
     "pair_type",
     "frac_left",
@@ -35,6 +37,7 @@ exp.data_variable_names = [
     "task_order",
     "run_mode",
 ]
+exp.data_variable_names = DATA_COLUMNS
 xpy.control.initialize(exp)
 
 
@@ -195,6 +198,13 @@ def practice_pairs(task):
     return pairs
 
 
+def save_trial(row):
+    """Write one trial (a dict keyed by DATA_COLUMNS) to the data file."""
+    if set(row) != set(DATA_COLUMNS):
+        raise KeyError(f"Data row keys do not match DATA_COLUMNS: {sorted(set(row) ^ set(DATA_COLUMNS))}")
+    exp.data.add([row[column] for column in DATA_COLUMNS])
+
+
 def run_trial(task, pair, phase, block, trial_in_block):
     """Show fixation, then both fractions; wait for same/different and log it."""
     left, right = pair
@@ -228,24 +238,24 @@ def run_trial(task, pair, phase, block, trial_in_block):
         response = "same" if said_same else "different"
         correct = said_same == is_same
 
-    exp.data.add([
-        task,
-        pair_type,
-        fraction_text(left),
-        fraction_text(right),
-        font_left,
-        font_right,
-        bar_left,
-        bar_right,
-        response,
-        correct,
-        rt,
-        phase,
-        block,
-        trial_in_block,
-        task_order,
-        config.RUN_MODE,
-    ])
+    save_trial({
+        "task": task,
+        "pair_type": pair_type,
+        "frac_left": fraction_text(left),
+        "frac_right": fraction_text(right),
+        "font_left": font_left,
+        "font_right": font_right,
+        "bar_left": bar_left,
+        "bar_right": bar_right,
+        "response": response,
+        "correct": correct,
+        "rt_ms": rt,
+        "phase": phase,
+        "block": block,
+        "trial_in_block": trial_in_block,
+        "task_order": task_order,
+        "run_mode": config.RUN_MODE,
+    })
 
 
 ### Run ###
