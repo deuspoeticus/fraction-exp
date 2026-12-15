@@ -4,6 +4,7 @@
 import config
 import random
 import expyriment as xpy
+from fractions import Fraction
 from itertools import combinations
 
 if config.RUN_MODE not in ("toy", "pilot", "full"):
@@ -49,22 +50,29 @@ fractions = [
     for numerator in range(1, denominator) #this ensures that the numerator is always less than the denominator, so we only get proper fractions
 ]
 
-# Making a list of identical, equal, and different fractions for the experiment
+def get_pair_type(pair):
+    """Classify a pair as identical (same numbers), equivalent (same value) or different."""
+    left, right = pair
+    if left == right:
+        return "identical"
+    if Fraction(*left) == Fraction(*right):
+        return "equivalent"
+    return "different"
+
+
+# Candidate pairs for each pair type
 identical_list = [(fraction, fraction) for fraction in fractions]
-equal_list = []
+equivalent_list = []
 different_list = []
 
 for left, right in combinations(fractions, 2):
-    a, b = left
-    c, d = right
-
-    if a * d == c * b:
+    if get_pair_type((left, right)) == "equivalent":
         if random.random() < 0.5:
             left, right = right, left
-        equal_list.append((left, right))
-    else:
+        equivalent_list.append((left, right))
+    else:  # combinations() never pairs a fraction with itself, so this is "different"
         # Store the larger fraction first until each task assigns display sides.
-        different_list.append((left, right) if a * d > c * b else (right, left))
+        different_list.append((left, right) if Fraction(*left) > Fraction(*right) else (right, left))
 
 
 def sample_different_pairs(count):
@@ -80,10 +88,10 @@ if config.RUN_MODE == "toy":
 else:
     quarter = config.TRIALS_PER_QUARTER[config.RUN_MODE]
     numerical_task_list = (random.sample(identical_list, quarter)
-                           + random.sample(equal_list, quarter)
+                           + random.sample(equivalent_list, quarter)
                            + sample_different_pairs(2 * quarter))
     physical_task_list = (random.sample(identical_list, 2 * quarter)
-                          + random.sample(equal_list, quarter)
+                          + random.sample(equivalent_list, quarter)
                           + sample_different_pairs(quarter))
 random.shuffle(numerical_task_list)
 random.shuffle(physical_task_list)
@@ -171,15 +179,6 @@ def make_fraction(fraction, font, bar, x):
     return box
 
 
-def get_pair_type(pair):
-    (a, b), (c, d) = pair
-    if pair[0] == pair[1]:
-        return "identical"
-    if a * d == c * b:
-        return "equivalent"
-    return "different"
-
-
 def expects_same(task, pair_type):
     if task == "physical":
         return pair_type == "identical"
@@ -205,7 +204,7 @@ def save_trial(row):
     exp.data.add([row[column] for column in DATA_COLUMNS])
 
 
-def run_trial(task, pair, phase, block, trial_in_block):
+def run_trial(task, pair, phase, block, trial_in_block, task_order):
     """Show fixation, then both fractions; wait for same/different and log it."""
     left, right = pair
     pair_type = get_pair_type(pair)
@@ -274,7 +273,7 @@ for task, instructions, trials in tasks:
     exp.keyboard.wait(config.KEY_START)
     practice = practice_pairs(task)
     for trial_number, pair in enumerate(practice, start=1):
-        run_trial(task, pair, "practice", 0, trial_number)
+        run_trial(task, pair, "practice", 0, trial_number, task_order)
 
     xpy.stimuli.TextScreen(
         size=INSTRUCTION_SIZE, heading="Practice complete",
@@ -290,6 +289,6 @@ for task, instructions, trials in tasks:
             ).present()
             exp.keyboard.wait(config.KEY_START)
         for trial_number, pair in enumerate(pairs, start=1):
-            run_trial(task, pair, "experimental", block, trial_number)
+            run_trial(task, pair, "experimental", block, trial_number, task_order)
 
 xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=config.GOODBYE_MS)
