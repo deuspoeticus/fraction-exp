@@ -36,3 +36,5 @@ The default pilot run gives each task two practice trials and two blocks of 16 e
 
 - `fraction.py` – experiment script
 - `config.py` – constants (name, response keys, ...)
+- `docs/assignment.txt` – course assignment brief
+- `docs/gabriel-2013-fractions-same-different.pdf` – the original article
