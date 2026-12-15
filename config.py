@@ -23,7 +23,7 @@ FOREGROUND = (0, 0, 0)
 
 FRACTION_BOX = 250  # paper: each fraction occupies a 250 px square
 FRACTION_OFFSET = FRACTION_BOX // 2  # px from screen centre to each fraction's centre
-FRACTION_TEXT_SIZE = 48
+FRACTION_TEXT_SIZE = 72  # paper gives no size; the widest fraction (e.g. 16/17) is ~180 px, well inside the box
 
 # Horizontal vinculum (fraction bar) drawn between numerator and denominator
 BAR_THICKNESS = 3
