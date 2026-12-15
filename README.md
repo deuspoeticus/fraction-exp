@@ -141,14 +141,14 @@ How long the experiment is depends on `RUN_MODE` in `config.py`:
 | `pilot` | 2  | 32 (two blocks of 16) | Trying out the whole procedure in a few minutes. |
 | `full`  | 10 | 280 (two blocks of 140) | The real experiment, as in the paper. |
 
-In toy and pilot mode the instruction headings say so, so it is hard to collect real data in the wrong mode by accident. **Set `RUN_MODE = "full"` before running a real session.**
+In toy and pilot mode every instruction screen shows a red warning line, so it is hard to collect real data in the wrong mode by accident. **Set `RUN_MODE = "full"` before running a real session.**
 
 ## Settings
 
 Everything that defines the experiment is in `config.py`, so `fraction.py` does not need to be edited to change it. The file is divided into sections:
 
 - **Run mode**: which version to run, and how many trials each version has.
-- **Display**: colours, the size of the fraction boxes, font size, fraction bar, fixation cross and the size of the instruction screens.
+- **Display**: colours, the size of the fraction boxes, font size, fraction bar, fixation cross, and the text styles of the instruction screens. The instruction text is sized for a 1080 pixel tall screen and scales with the actual screen height, while the fractions themselves always keep the paper's fixed 250 pixel boxes.
 - **Fonts**: the candidate fonts for the two styles.
 - **Timing**: fixation, blank, response window and inter-trial interval, all in milliseconds.
 - **Response keys**: the keys and how they are named in the instructions. If you change a key, change its label too.

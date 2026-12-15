@@ -9,7 +9,7 @@ from expyriment.misc.constants import K_LEFT, K_RIGHT, K_SPACE
 # toy   = 4 hand-picked experimental trials per task, in develop mode
 # pilot = 2 practice + 32 experimental trials per task
 # full  = 10 practice + 280 experimental trials per task (the paper's design)
-RUN_MODE = "pilot"
+RUN_MODE = "toy"
 
 # Each task's trial list is built from four equal "quarters":
 #   numerical task = 1 identical + 1 equivalent + 2 different
@@ -33,10 +33,21 @@ BAR_GAP = 6  # vertical space between the bar and each number
 FIXATION_SIZE = 30  # px, width and height of the fixation cross
 FIXATION_LINE_WIDTH = 3
 
-# Instruction screens: at most this wide (readable line length), and at most
-# this share of the screen in each direction so headings stay on-screen.
-INSTRUCTION_MAX_WIDTH = 800
-INSTRUCTION_SCREEN_SHARE = 0.8
+# Instruction screens are built line by line and centred on the screen.
+# Sizes are in px for a 1080 px tall screen; they scale with the real height.
+INSTRUCTION_REFERENCE_HEIGHT = 1080
+INSTRUCTION_LINE_SPACING = 12  # extra space between lines
+INSTRUCTION_PARAGRAPH_GAP = 34  # extra space between groups of lines
+GREY = (105, 105, 105)
+INSTRUCTION_STYLES = {
+    "label":   {"size": 24, "bold": False, "colour": GREY},           # "Part 1 of 2"
+    "warning": {"size": 24, "bold": True,  "colour": (190, 0, 0)},    # toy/pilot mode notice
+    "heading": {"size": 46, "bold": True,  "colour": FOREGROUND},
+    "text":    {"size": 30, "bold": False, "colour": FOREGROUND},
+    "key":     {"size": 30, "bold": True,  "colour": FOREGROUND},     # response rule
+    "example": {"size": 26, "bold": False, "colour": GREY},
+    "prompt":  {"size": 28, "bold": True,  "colour": (0, 85, 160)},   # "Press the space bar ..."
+}
 
 # Fonts (paper: Arial vs Brush). The first candidate that is installed is used;
 # the others are look-alike fallbacks for machines without the originals.

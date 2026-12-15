@@ -10,6 +10,7 @@ All settings (run mode, timing, layout, keys, stimuli) are in config.py.
 Run with:  python fraction.py
 """
 
+import os
 import random
 from fractions import Fraction
 from itertools import combinations
@@ -156,7 +157,27 @@ FONTS = {
     "sans": resolve_font(config.FONT_SANS_CANDIDATES),
     "script": resolve_font(config.FONT_SCRIPT_CANDIDATES),
 }
-exp.add_experiment_info([f"font_{style}: {path}" for style, path in FONTS.items()])
+
+
+def bold_variant(font_path):
+    """Return the bold file of a font family (e.g. arial.ttf -> arialbd.ttf), or None.
+
+    Looks next to the regular file, using the usual naming schemes on Windows,
+    macOS and Linux. Without a real bold file, pygame's faked bold is used.
+    """
+    folder, name = os.path.split(font_path)
+    stem, extension = os.path.splitext(name)
+    for bold_stem in (stem.replace("-Regular", "-Bold"), stem + "Bold", stem + "bd",
+                      stem + " Bold", stem + "-Bold"):
+        candidate = os.path.join(folder, bold_stem + extension)
+        if candidate != font_path and os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+INSTRUCTION_BOLD_FONT = bold_variant(FONTS["sans"])
+exp.add_experiment_info([f"font_{style}: {path}" for style, path in FONTS.items()]
+                        + [f"font_instructions_bold: {INSTRUCTION_BOLD_FONT or 'synthetic bold'}"])
 
 
 def fraction_text(fraction):
@@ -200,37 +221,129 @@ blank_screen.preload()
 
 
 ### Instruction screens ###
-screen_width, screen_height = exp.screen.size
-INSTRUCTION_SIZE = (min(config.INSTRUCTION_MAX_WIDTH, int(screen_width * config.INSTRUCTION_SCREEN_SHARE)),
-                    int(screen_height * config.INSTRUCTION_SCREEN_SHARE))
+# A screen is written as a list of (style, text) lines; None adds a paragraph
+# gap. The lines are stacked and the whole block is centred on the screen.
+# Styles (size, bold, colour) are defined in config.INSTRUCTION_STYLES.
+text_scale = exp.screen.size[1] / config.INSTRUCTION_REFERENCE_HEIGHT
 
 
-def text_screen(heading, text):
-    return xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading=heading, text=text)
+def instruction_screen(lines):
+    """Build a screen from (style, text) lines, centred horizontally and vertically."""
+    def scaled(value):
+        return round(value * text_scale)
+
+    rendered = []  # (TextLine or None, vertical space it takes)
+    for line in lines:
+        if line is None:
+            rendered.append((None, scaled(config.INSTRUCTION_PARAGRAPH_GAP)))
+            continue
+        style_name, text = line
+        style = config.INSTRUCTION_STYLES[style_name]
+        if style["bold"] and INSTRUCTION_BOLD_FONT:
+            font, fake_bold = INSTRUCTION_BOLD_FONT, False
+        else:
+            font, fake_bold = FONTS["sans"], style["bold"]
+        text_line = xpy.stimuli.TextLine(text, text_font=font, text_size=scaled(style["size"]),
+                                         text_bold=fake_bold, text_colour=style["colour"])
+        rendered.append((text_line, text_line.surface_size[1] + scaled(config.INSTRUCTION_LINE_SPACING)))
+
+    screen = xpy.stimuli.BlankScreen()
+    top = sum(height for _, height in rendered) // 2  # y is measured upwards from the centre
+    for text_line, height in rendered:
+        if text_line is not None:
+            text_line.position = (0, top - height // 2)
+            text_line.plot(screen)
+        top -= height
+    return screen
 
 
-mode_tag = "" if config.RUN_MODE == "full" else f" [{config.RUN_MODE.upper()} MODE]"
+def show_and_wait(lines):
+    """Show an instruction screen until the participant presses the start key."""
+    instruction_screen(lines).present()
+    exp.keyboard.wait(config.KEY_START)
+
+
+# What "same" and "different" mean in each task, with examples.
+RESPONSE_RULES = {
+    "numerical": [
+        ("key", f"Same value: press the {config.KEY_SAME_LABEL}"),
+        ("example", "for example 1/2 and 1/2, or 1/2 and 2/4"),
+        None,
+        ("key", f"Different value: press the {config.KEY_DIFFERENT_LABEL}"),
+        ("example", "for example 1/2 and 3/5"),
+    ],
+    "physical": [
+        ("key", f"Same numbers: press the {config.KEY_SAME_LABEL}"),
+        ("example", "for example 1/2 and 1/2"),
+        None,
+        ("key", f"Anything else: press the {config.KEY_DIFFERENT_LABEL}"),
+        ("example", "for example 1/2 and 3/5"),
+        ("example", "and also 1/2 and 2/4: same value, but different numbers"),
+    ],
+}
+TASK_GOALS = {
+    "numerical": "Decide whether the two fractions have the same value.",
+    "physical": "Decide whether the two fractions are written with exactly the same numbers.",
+}
+
 practice_count = 2 if config.RUN_MODE == "pilot" else len(config.PRACTICE_PAIRS)
 
-instructions_numerical = text_screen(
-    "Numerical matching" + mode_tag,
-    "In this part, you will be presented with a series of fraction pairs. "
-    "Your task is to decide whether the two fractions have the same value. "
-    f"Press the {config.KEY_SAME_LABEL} if they have the same value (e.g. 1/2 and 1/2, or 1/2 and 2/4), "
-    f"or the {config.KEY_DIFFERENT_LABEL} if their values are different (e.g. 1/2 and 3/5). "
-    "The two fractions are always written in different styles; please ignore the style. "
-    "Please respond as quickly and accurately as possible. "
-    f"Press the {config.KEY_START_LABEL} to begin {practice_count} practice trials.")
 
-instructions_physical = text_screen(
-    "Physical matching" + mode_tag,
-    "In this part, you will be presented with a series of fraction pairs. "
-    "Your task is to decide whether the two fractions are written with exactly the same numbers. "
-    f"Press the {config.KEY_SAME_LABEL} if both fractions have the same numerator and denominator (e.g. 1/2 and 1/2), "
-    f"or the {config.KEY_DIFFERENT_LABEL} in all other cases, even if their values are equal (e.g. 1/2 and 2/4, or 1/2 and 3/5). "
-    "The two fractions are always written in different styles; please ignore the style. "
-    "Please respond as quickly and accurately as possible. "
-    f"Press the {config.KEY_START_LABEL} to begin {practice_count} practice trials.")
+def header(part, n_parts):
+    """'Part x of n' label, plus a warning in toy and pilot mode."""
+    lines = [("label", f"Part {part} of {n_parts}")]
+    if config.RUN_MODE != "full":
+        lines.append(("warning", f"{config.RUN_MODE.upper()} MODE: not for real data collection"))
+    return lines + [None]
+
+
+def task_instructions(task, part, n_parts):
+    return header(part, n_parts) + [
+        ("heading", f"{task.capitalize()} matching"),
+        None,
+        ("text", "You will see two fractions side by side."),
+        ("text", TASK_GOALS[task]),
+        None,
+        *RESPONSE_RULES[task],
+        None,
+        ("text", "The two fractions are always written in different styles."),
+        ("text", "Please ignore the style, and answer as quickly and accurately as you can."),
+        None,
+        ("prompt", f"Press the {config.KEY_START_LABEL} to start {practice_count} practice trials"),
+    ]
+
+
+def practice_done(task, part, n_parts):
+    return header(part, n_parts) + [
+        ("heading", "Practice complete"),
+        None,
+        ("text", "Now the real trials start."),
+        ("text", "They come in two blocks, with a short break in between."),
+        None,
+        *RESPONSE_RULES[task],
+        None,
+        ("prompt", f"Press the {config.KEY_START_LABEL} when you are ready"),
+    ]
+
+
+def block_break(task, part, n_parts):
+    return header(part, n_parts) + [
+        ("heading", "Short break"),
+        None,
+        ("text", "You have finished the first half of this part."),
+        ("text", "Take a moment to rest before you continue."),
+        None,
+        *RESPONSE_RULES[task],
+        None,
+        ("prompt", f"Press the {config.KEY_START_LABEL} when you are ready to continue"),
+    ]
+
+
+GOODBYE = [
+    ("heading", "Thank you!"),
+    None,
+    ("text", "The experiment is over. Thank you for taking part."),
+]
 
 
 ### Trial ###
@@ -297,32 +410,24 @@ def run_trial(task, pair, phase, block, trial_in_block, task_order):
 xpy.control.start()
 
 # Odd participant IDs start with the numerical task, even IDs with the physical task.
-tasks = [
-    ("numerical", instructions_numerical, numerical_trials),
-    ("physical", instructions_physical, physical_trials),
-]
+tasks = [("numerical", numerical_trials), ("physical", physical_trials)]
 if exp.subject % 2 == 0:
     tasks.reverse()
-task_order = "_then_".join(task for task, _, _ in tasks)
+task_order = "_then_".join(task for task, _ in tasks)
 
-for task, instructions, trials in tasks:
-    instructions.present()
-    exp.keyboard.wait(config.KEY_START)
+for part, (task, trials) in enumerate(tasks, start=1):
+    show_and_wait(task_instructions(task, part, len(tasks)))
     for trial_number, pair in enumerate(practice_pairs(task), start=1):
         run_trial(task, pair, "practice", 0, trial_number, task_order)
 
-    text_screen("Practice complete",
-                f"Press the {config.KEY_START_LABEL} to begin the {task} matching trials.").present()
-    exp.keyboard.wait(config.KEY_START)
-
+    show_and_wait(practice_done(task, part, len(tasks)))
     midpoint = len(trials) // 2
     for block, pairs in enumerate((trials[:midpoint], trials[midpoint:]), start=1):
         if block == 2:
-            text_screen("Block 1 complete",
-                        f"Take a short break. Press the {config.KEY_START_LABEL} "
-                        "when you are ready for block 2.").present()
-            exp.keyboard.wait(config.KEY_START)
+            show_and_wait(block_break(task, part, len(tasks)))
         for trial_number, pair in enumerate(pairs, start=1):
             run_trial(task, pair, "experimental", block, trial_number, task_order)
 
-xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=config.GOODBYE_MS)
+instruction_screen(GOODBYE).present()
+exp.clock.wait(config.GOODBYE_MS)
+xpy.control.end(goodbye_text="", goodbye_delay=0)  # our own screen replaces Expyriment's
