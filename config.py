@@ -9,7 +9,7 @@ from expyriment.misc.constants import K_LEFT, K_RIGHT, K_SPACE
 # toy   = 4 hand-picked experimental trials per task, in develop mode
 # pilot = 2 practice + 32 experimental trials per task
 # full  = 10 practice + 280 experimental trials per task (the paper's design)
-RUN_MODE = "toy"
+RUN_MODE = "full"
 
 # Each task's trial list is built from four equal "quarters":
 #   numerical task = 1 identical + 1 equivalent + 2 different
