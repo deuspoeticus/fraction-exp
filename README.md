@@ -69,7 +69,12 @@ The original study used the M key for "same" and Q for "different" on a Belgian 
 
 ### Fonts
 
-The paper used Arial and "Brush" (presumably Brush Script). Not all of our computers have these fonts installed, so `config.py` has a list of fallbacks for each style and the program uses the first one it finds. The sans-serif style falls back to Liberation Sans or FreeSans, and the script style to Segoe Script, Z003 or URW Chancery L. The font files actually used are written into the header of each data file. The font size (48 px) is our own choice, since the paper does not give one.
+The paper used Arial and "Brush" (presumably Brush Script MT). Both are commercial fonts that we are not allowed to share in a public repository, and not every computer has them. So we include two free fonts in the `fonts/` folder and always use those:
+
+- **Liberation Sans** instead of Arial. It was designed to have exactly the same letter widths as Arial and looks very similar.
+- **Z003** instead of Brush Script. It is a calligraphic script font, so it still looks clearly different from the sans-serif one, which is what the manipulation needs.
+
+Because the fonts come with the experiment, every group member sees exactly the same stimuli, whether they run it on Windows, macOS or Linux. Our first version looked for installed fonts by name instead, and it turned out that this did not always work: on one of our Linux machines Expyriment did not find Liberation Sans even though it was installed, and quietly used a different font. Loading the font files directly avoids this. The font files used are also written into the header of each data file. The font size (48 px) is our own choice, since the paper does not give one.
 
 ### Language and setup
 
@@ -121,7 +126,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-No other files are needed. All stimuli are drawn by the program itself, so there are no image or sound files.
+No other files are needed. The fonts are included in the `fonts/` folder, and all stimuli are drawn by the program itself, so there are no image or sound files.
 
 ## Running the experiment
 
@@ -141,15 +146,15 @@ How long the experiment is depends on `RUN_MODE` in `config.py`:
 | `pilot` | 2  | 32 (two blocks of 16) | Trying out the whole procedure in a few minutes. |
 | `full`  | 10 | 280 (two blocks of 140) | The real experiment, as in the paper. |
 
-In toy and pilot mode the instruction headings say so, so it is hard to collect real data in the wrong mode by accident. **Set `RUN_MODE = "full"` before running a real session.**
+In toy and pilot mode every instruction screen shows a red warning line, so it is hard to collect real data in the wrong mode by accident. **Set `RUN_MODE = "full"` before running a real session.**
 
 ## Settings
 
 Everything that defines the experiment is in `config.py`, so `fraction.py` does not need to be edited to change it. The file is divided into sections:
 
 - **Run mode**: which version to run, and how many trials each version has.
-- **Display**: colours, the size of the fraction boxes, font size, fraction bar, fixation cross and the size of the instruction screens.
-- **Fonts**: the candidate fonts for the two styles.
+- **Display**: colours, the size of the fraction boxes, font size, fraction bar, fixation cross, and the text styles of the instruction screens. The instruction text is sized for a 1080 pixel tall screen and scales with the actual screen height, while the fractions themselves always keep the paper's fixed 250 pixel boxes.
+- **Fonts**: the font files used for the two styles and for bold text on the instruction screens.
 - **Timing**: fixation, blank, response window and inter-trial interval, all in milliseconds.
 - **Response keys**: the keys and how they are named in the instructions. If you change a key, change its label too.
 - **Stimuli**: the range of denominators, the practice pairs and the pairs used in toy mode.
@@ -198,6 +203,7 @@ When we cleaned up the code, we wanted to be sure that the experiment itself did
 fraction.py        the experiment
 config.py          all settings (run mode, timing, layout, keys, stimuli)
 requirements.txt   Python packages needed
+fonts/             the two fonts used in the experiment, with their licenses
 docs/
   assignment.txt                              the course assignment
   gabriel-2013-fractions-same-different.pdf   the original article
@@ -210,8 +216,13 @@ events/            event logs, created when the experiment runs
 - Gabriel, F., Szucs, D., & Content, A. (2013). The mental representations of fractions: adults' same-different judgments. *Frontiers in Psychology, 4*, 385. https://doi.org/10.3389/fpsyg.2013.00385
 - Krause, F., & Lindemann, O. (2014). Expyriment: A Python library for cognitive and neuroscientific experiments. *Behavior Research Methods, 46*(2), 416-428. https://doi.org/10.3758/s13428-013-0390-6
 
-Apart from Expyriment we did not reuse any outside code. The practice pairs were made up by us, based on the denominators reported in the paper. FreeSans comes with Expyriment, and the other fonts are standard system fonts that are not included in this repository.
+Apart from Expyriment we did not reuse any outside code. The practice pairs were made up by us, based on the denominators reported in the paper.
+
+The fonts in `fonts/` were made by others and are included under their own licenses, which are in the same folder:
+
+- Liberation Sans, by Red Hat and Google, under the SIL Open Font License 1.1 (`fonts/LICENSE-LiberationSans.txt`).
+- Z003, from the URW base35 font collection by URW++, under the GNU AGPL version 3 with a font exception (`fonts/LICENSE-Z003.txt`). Source: https://github.com/ArtifexSoftware/urw-base35-fonts
 
 ## License
 
-MIT, see `LICENSE`.
+Our code is under the MIT license, see `LICENSE`. The fonts keep their own licenses (see above).
