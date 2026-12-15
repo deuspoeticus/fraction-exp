@@ -41,8 +41,8 @@ xpy.control.initialize(exp)
 # Keep each fraction as (numerator, denominator) so its written form is preserved.
 fractions = [
     (numerator, denominator)
-    for denominator in range(2, 19)
-    if denominator != 10
+    for denominator in range(config.MIN_DENOMINATOR, config.MAX_DENOMINATOR + 1)
+    if denominator not in config.EXCLUDED_DENOMINATORS
     for numerator in range(1, denominator) #this ensures that the numerator is always less than the denominator, so we only get proper fractions
 ]
 
@@ -75,7 +75,7 @@ if config.RUN_MODE == "toy":
     numerical_task_list = list(config.TOY_NUMERICAL_PAIRS)
     physical_task_list = list(config.TOY_PHYSICAL_PAIRS)
 else:
-    quarter = 8 if config.RUN_MODE == "pilot" else 70
+    quarter = config.TRIALS_PER_QUARTER[config.RUN_MODE]
     numerical_task_list = (random.sample(identical_list, quarter)
                            + random.sample(equal_list, quarter)
                            + sample_different_pairs(2 * quarter))
@@ -85,17 +85,18 @@ else:
 random.shuffle(numerical_task_list)
 random.shuffle(physical_task_list)
 mode_tag = "" if config.RUN_MODE == "full" else f" [{config.RUN_MODE.upper()} MODE]"
+# Pilot practice is one "same" and one "different" pair (see practice_pairs).
 practice_count = 2 if config.RUN_MODE == "pilot" else len(config.PRACTICE_PAIRS)
 
-fixation_cross = xpy.stimuli.FixCross(size=(30, 30), line_width=3)
+fixation_cross = xpy.stimuli.FixCross(size=(config.FIXATION_SIZE, config.FIXATION_SIZE),
+                                      line_width=config.FIXATION_LINE_WIDTH)
 fixation_cross.preload()
 blank_screen = xpy.stimuli.BlankScreen()
 blank_screen.preload()
 
-# Instruction screens: at most 800 px wide (readable line length), and at most
-# 4/5 of the screen in each direction so headings are never pushed off-screen.
 screen_width, screen_height = exp.screen.size
-INSTRUCTION_SIZE = (min(800, screen_width * 4 // 5), screen_height * 4 // 5)
+INSTRUCTION_SIZE = (min(config.INSTRUCTION_MAX_WIDTH, int(screen_width * config.INSTRUCTION_SCREEN_SHARE)),
+                    int(screen_height * config.INSTRUCTION_SCREEN_SHARE))
 
 welcome_screen_numerical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading="Numerical matching" + mode_tag,
      text="In this part, you will be presented with a series of fraction pairs. "
@@ -117,10 +118,6 @@ welcome_screen_physical = xpy.stimuli.TextScreen(size=INSTRUCTION_SIZE, heading=
      f"Press the {config.KEY_START_LABEL} to begin {practice_count} practice trials.")
 
 ### Trial ###
-BAR_THICKNESS = 3
-BAR_PADDING = 16  # horizontal bar extends this far past the wider number
-BAR_GAP = 6  # vertical space between the horizontal bar and each number
-
 
 def resolve_font(candidates):
     """Return the file of the first installed font in candidates."""
@@ -160,11 +157,11 @@ def make_fraction(fraction, font, bar, x):
 
     top = xpy.stimuli.TextLine(str(numerator), **text_style)
     bottom = xpy.stimuli.TextLine(str(denominator), **text_style)
-    shift = max(top.surface_size[1], bottom.surface_size[1]) // 2 + BAR_GAP
+    shift = max(top.surface_size[1], bottom.surface_size[1]) // 2 + config.BAR_GAP
     top.position = (0, shift)
     bottom.position = (0, -shift)
-    half_width = max(top.surface_size[0], bottom.surface_size[0]) // 2 + BAR_PADDING // 2
-    xpy.stimuli.Line((-half_width, 0), (half_width, 0), line_width=BAR_THICKNESS,
+    half_width = max(top.surface_size[0], bottom.surface_size[0]) // 2 + config.BAR_PADDING // 2
+    xpy.stimuli.Line((-half_width, 0), (half_width, 0), line_width=config.BAR_THICKNESS,
                      colour=config.FOREGROUND).plot(box)
     top.plot(box)
     bottom.plot(box)
@@ -285,4 +282,4 @@ for task, instructions, trials in tasks:
         for trial_number, pair in enumerate(pairs, start=1):
             run_trial(task, pair, "experimental", block, trial_number)
 
-xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=2000)
+xpy.control.end(goodbye_text="Thank you for participating!", goodbye_delay=config.GOODBYE_MS)
