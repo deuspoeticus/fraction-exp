@@ -49,10 +49,15 @@ INSTRUCTION_STYLES = {
     "prompt":  {"size": 28, "bold": True,  "colour": (0, 85, 160)},   # "Press the space bar ..."
 }
 
-# Fonts (paper: Arial vs Brush). The first candidate that is installed is used;
-# the others are look-alike fallbacks for machines without the originals.
-FONT_SANS_CANDIDATES = ["Arial", "Liberation Sans", "FreeSans"]
-FONT_SCRIPT_CANDIDATES = ["Brush Script MT", "Brush Script", "Segoe Script", "Z003", "URW Chancery L"]
+# Fonts, shipped in fonts/ so that every computer shows exactly the same stimuli.
+# The paper used Arial and Brush Script, which are commercial and may not be
+# shared, so we use free substitutes (licenses in fonts/LICENSE-*.txt).
+# Paths are relative to the project folder.
+FONT_FILES = {
+    "sans": "fonts/LiberationSans-Regular.ttf",  # same letter widths as Arial
+    "script": "fonts/Z003-MediumItalic.otf",     # calligraphic script
+}
+FONT_SANS_BOLD_FILE = "fonts/LiberationSans-Bold.ttf"  # bold lines on instruction screens
 
 ### Timing (ms) ###
 # Paper (Exp. 1): fixation 300 -> blank 200 -> pair until response or 5000

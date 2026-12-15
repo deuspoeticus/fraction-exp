@@ -144,40 +144,21 @@ numerical_trials, physical_trials = build_trial_lists()
 
 ### Drawing ###
 
-def resolve_font(candidates):
-    """Return the file of the first installed font in candidates."""
-    for name in candidates:
-        path = xpy.misc.find_font(name)
-        if path:
-            return path
-    raise RuntimeError(f"None of these fonts is installed: {candidates}")
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-FONTS = {
-    "sans": resolve_font(config.FONT_SANS_CANDIDATES),
-    "script": resolve_font(config.FONT_SCRIPT_CANDIDATES),
-}
+def font_path(relative_path):
+    """Absolute path of a font file shipped in the project's fonts/ folder."""
+    path = os.path.join(PROJECT_DIR, relative_path)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Font file is missing: {path}")
+    return path
 
 
-def bold_variant(font_path):
-    """Return the bold file of a font family (e.g. arial.ttf -> arialbd.ttf), or None.
-
-    Looks next to the regular file, using the usual naming schemes on Windows,
-    macOS and Linux. Without a real bold file, pygame's faked bold is used.
-    """
-    folder, name = os.path.split(font_path)
-    stem, extension = os.path.splitext(name)
-    for bold_stem in (stem.replace("-Regular", "-Bold"), stem + "Bold", stem + "bd",
-                      stem + " Bold", stem + "-Bold"):
-        candidate = os.path.join(folder, bold_stem + extension)
-        if candidate != font_path and os.path.isfile(candidate):
-            return candidate
-    return None
-
-
-INSTRUCTION_BOLD_FONT = bold_variant(FONTS["sans"])
-exp.add_experiment_info([f"font_{style}: {path}" for style, path in FONTS.items()]
-                        + [f"font_instructions_bold: {INSTRUCTION_BOLD_FONT or 'synthetic bold'}"])
+FONTS = {style: font_path(file) for style, file in config.FONT_FILES.items()}
+INSTRUCTION_BOLD_FONT = font_path(config.FONT_SANS_BOLD_FILE)
+exp.add_experiment_info([f"font_{style}: {file}" for style, file in config.FONT_FILES.items()]
+                        + [f"font_instructions_bold: {config.FONT_SANS_BOLD_FILE}"])
 
 
 def fraction_text(fraction):
@@ -239,12 +220,9 @@ def instruction_screen(lines):
             continue
         style_name, text = line
         style = config.INSTRUCTION_STYLES[style_name]
-        if style["bold"] and INSTRUCTION_BOLD_FONT:
-            font, fake_bold = INSTRUCTION_BOLD_FONT, False
-        else:
-            font, fake_bold = FONTS["sans"], style["bold"]
+        font = INSTRUCTION_BOLD_FONT if style["bold"] else FONTS["sans"]
         text_line = xpy.stimuli.TextLine(text, text_font=font, text_size=scaled(style["size"]),
-                                         text_bold=fake_bold, text_colour=style["colour"])
+                                         text_colour=style["colour"])
         rendered.append((text_line, text_line.surface_size[1] + scaled(config.INSTRUCTION_LINE_SPACING)))
 
     screen = xpy.stimuli.BlankScreen()
