@@ -99,3 +99,23 @@ sns.pointplot(data=rt,
                 seed=SEED,)
 plt.gcf().savefig(figures_dir / "rt_by_pair_type.png", dpi=DPI)
 plt.show()
+
+# reaction time by pair type, one line per participant, one panel per task
+# each point is the mean of one participant's correct trials in that condition,
+# so there are no error bars; with four participants this shows every person
+per_subject = rt.groupby(["task", "subject_id", "pair_type"])["rt_ms"].mean().reset_index()
+per_subject["participant"] = "participant " + per_subject["subject_id"].astype(str)
+participants = ["participant " + str(s) for s in sorted(per_subject["subject_id"].unique())]
+
+grid = sns.catplot(data=per_subject,
+           kind="point",
+           x="pair_type",
+           y="rt_ms",
+           hue="participant",
+           hue_order=participants,
+           col="task",
+           col_order=["numerical", "physical"],
+           order=["identical", "equivalent", "different"],
+           errorbar=None,)
+grid.savefig(figures_dir / "rt_by_pair_type_per_participant.png", dpi=DPI)
+plt.show()

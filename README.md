@@ -147,6 +147,10 @@ Response times are means over all correct trials.
 
 The main finding of the paper is replicated. In the numerical task, equivalent pairs were much slower and less accurate than the other pairs, while in the physical task the three pair types hardly differed. Without participant 3, accuracy on numerical equivalent pairs is 70.0%, close to the paper's 71%.
 
+![Response time by pair type, one line per participant](results/figures/rt_by_pair_type_per_participant.png)
+
+The slowdown for equivalent pairs in the numerical task appears in every participant, and in the physical task every participant's line is almost flat.
+
 ![Response time by distance, different pairs only](results/figures/rt_by_global_difference_different_pairs.png)
 
 For the distance effect we only look at different pairs, because identical and equivalent pairs always have a distance of 0 (`rt_by_global_difference.png` shows all pairs). In the numerical task, responses got slightly faster as the two values were further apart (about 25 ms per 0.1), in the same direction as the paper, but with four participants this is too small to tell apart from noise. In the physical task there is no consistent effect.
