@@ -27,6 +27,8 @@ One trial:
 4. **Left arrow** = "same", **right arrow** = "different".
 5. Blank screen, 200 ms, before the next trial.
 
+![The start of a session: instructions and the first practice trials](docs/demo.gif)
+
 The two fractions always look different from each other: one is in a sans-serif font and the other in a script font, and one has a horizontal fraction bar while the other has an oblique one (3/7). As in the paper, this stops people from matching the fractions by their shape. Which fraction gets which font and bar is random on every trial.
 
 ## Design and stimuli
@@ -175,7 +177,7 @@ analysis/
 results/                     made by the analysis script
   merged_all_subjects.csv    all experimental trials of the four sessions
   figures/                   the result plots
-docs/                        the assignment and the original article
+docs/                        the assignment, the original article and a demo recording (demo.gif)
 ```
 
 ## Sources
