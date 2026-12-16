@@ -1,6 +1,6 @@
 expyriment==1.0.1
 
-# only needed for the analysis script (data_analysis_frac.py)
+# only needed for the analysis script (analysis/data_analysis_frac.py)
 pandas==3.1.2
 seaborn==0.13.2
 matplotlib==3.11.2

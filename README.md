@@ -125,10 +125,10 @@ The repository contains the four full sessions we ran (IDs 3, 4, 10 and 99). All
 ## Analysis and results
 
 ```
-python data_analysis_frac.py
+python analysis/data_analysis_frac.py
 ```
 
-The script reads every file in `data/`, keeps the experimental trials of full runs and uses only correct answers for response times, as in the paper. It saves three plots at 300 dpi and `merged_all_subjects.csv` with all experimental trials.
+The script reads every file in `data/`, keeps the experimental trials of full runs and uses only correct answers for response times, as in the paper. It saves `results/merged_all_subjects.csv` with all experimental trials and three plots at 300 dpi in `results/figures/`.
 
 The paper excluded participants below 50% correct in any condition. Participant 3 had 28.6% correct on equivalent pairs in the numerical task. We kept them in the analysis; their accuracy in every other condition is above 90%.
 
@@ -143,11 +143,11 @@ The paper excluded participants below 50% correct in any condition. Participant 
 
 Response times are means over all correct trials.
 
-![Response time by pair type and task](rt_by_pair_type.png)
+![Response time by pair type and task](results/figures/rt_by_pair_type.png)
 
 The main finding of the paper is replicated. In the numerical task, equivalent pairs were much slower and less accurate than the other pairs, while in the physical task the three pair types hardly differed. Without participant 3, accuracy on numerical equivalent pairs is 70.0%, close to the paper's 71%.
 
-![Response time by distance, different pairs only](rt_by_global_difference_different_pairs.png)
+![Response time by distance, different pairs only](results/figures/rt_by_global_difference_different_pairs.png)
 
 For the distance effect we only look at different pairs, because identical and equivalent pairs always have a distance of 0 (`rt_by_global_difference.png` shows all pairs). In the numerical task, responses got slightly faster as the two values were further apart (about 25 ms per 0.1), in the same direction as the paper, but with four participants this is too small to tell apart from noise. In the physical task there is no consistent effect.
 
@@ -160,16 +160,18 @@ For the distance effect we only look at different pairs, because identical and e
 ## Files
 
 ```
-fraction.py             the experiment
-config.py               all settings
-data_analysis_frac.py   analysis and plots
-requirements.txt        Python packages
-fonts/                  the two fonts, with their licenses
-docs/                   the assignment and the original article
-data/                   data files of the four sessions
-events/                 event logs of the four sessions
-merged_all_subjects.csv all experimental trials, made by the analysis script
-rt_*.png                result plots, made by the analysis script
+fraction.py                  the experiment
+config.py                    all settings of the experiment
+requirements.txt             Python packages
+fonts/                       the two fonts, with their licenses
+data/                        data files of the four sessions (.xpd)
+events/                      event logs of the four sessions (.xpe)
+analysis/
+  data_analysis_frac.py      analysis and plots
+results/                     made by the analysis script
+  merged_all_subjects.csv    all experimental trials of the four sessions
+  figures/                   the result plots
+docs/                        the assignment and the original article
 ```
 
 ## Sources

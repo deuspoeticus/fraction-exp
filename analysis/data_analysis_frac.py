@@ -17,12 +17,18 @@ DPI = 300
 plt.rcParams["savefig.dpi"] = DPI
 plt.rcParams["savefig.bbox"] = "tight"  # crop empty margins around the figure
 
-# collect every data file Expyriment saved in data/
-# (paths relative to this script, so it works no matter where you run it from)
-here = Path(__file__).parent
-data_paths = sorted((here / "data").glob("fraction_*.xpd"))
+# folders, relative to this script so it works no matter where you run it from:
+# data/ holds the files Expyriment saved, results/ gets the merged data and the plots
+project = Path(__file__).resolve().parent.parent
+data_dir = project / "data"
+results_dir = project / "results"
+figures_dir = results_dir / "figures"
+figures_dir.mkdir(parents=True, exist_ok=True)
+
+# collect every data file Expyriment saved
+data_paths = sorted(data_dir.glob("fraction_*.xpd"))
 if not data_paths:
-    raise SystemExit(f"No fraction_*.xpd files found in {here / 'data'}")
+    raise SystemExit(f"No fraction_*.xpd files found in {data_dir}")
 
 df = pd.concat(
     [pd.read_csv(p, comment="#", encoding="utf-8").assign(source_file=p.name) for p in data_paths],
@@ -38,7 +44,7 @@ print(df.groupby("subject_id").size().rename("trials"))
 
 # save the merged data so it can be reused elsewhere
 # (all experimental trials, correct and incorrect, so accuracy can be computed from it)
-df.to_csv(here / "merged_all_subjects.csv", index=False)
+df.to_csv(results_dir / "merged_all_subjects.csv", index=False)
 
 # turn the strings like "2/19" into fractions
 df["frac_left"] = df["frac_left"].apply(Fraction)
@@ -60,7 +66,7 @@ grid = sns.lmplot(data=rt,
            hue="task",
            hue_order=["numerical", "physical"],
            scatter_kws={"alpha": 0.3, "s": 15},)
-grid.savefig(here / "rt_by_global_difference.png", dpi=DPI)
+grid.savefig(figures_dir / "rt_by_global_difference.png", dpi=DPI)
 plt.show()
 
 # same plot, different pairs only
@@ -73,7 +79,7 @@ grid = sns.lmplot(data=rt[rt["pair_type"] == "different"],
            hue="task",
            hue_order=["numerical", "physical"],
            scatter_kws={"alpha": 0.3, "s": 15},)
-grid.savefig(here / "rt_by_global_difference_different_pairs.png", dpi=DPI)
+grid.savefig(figures_dir / "rt_by_global_difference_different_pairs.png", dpi=DPI)
 plt.show()
 
 # reaction time by pair type and task
@@ -84,5 +90,5 @@ sns.pointplot(data=rt,
                 y="rt_ms", hue="task",
                 order=["identical", "equivalent", "different"],
                 hue_order=["numerical", "physical"],)
-plt.gcf().savefig(here / "rt_by_pair_type.png", dpi=DPI)
+plt.gcf().savefig(figures_dir / "rt_by_pair_type.png", dpi=DPI)
 plt.show()
