@@ -1,214 +1,175 @@
 # Fraction Matching Experiment
 
-This repository contains our replication of Experiment 1 from Gabriel, Szucs and Content (2013), *The mental representations of fractions: adults' same-different judgments* (Frontiers in Psychology, 4:385). We wrote it in Python with [Expyriment](https://www.expyriment.org/) for a course project in which each group re-implements one experiment from a published paper and runs it on its own members. The paper is included in `docs/` and the assignment text is in `docs/assignment.txt`.
+A replication of Experiment 1 from Gabriel, Szucs and Content (2013), *The mental representations of fractions: adults' same-different judgments* (Frontiers in Psychology, 4:385), written in Python with [Expyriment](https://www.expyriment.org/) for a course project. The paper is in `docs/`, together with the assignment text.
 
-## The original study
+**Contents:** [The study](#the-study) · [The task](#the-task) · [Design and stimuli](#design-and-stimuli) · [Adaptations](#adaptations) · [Installation and running](#installation-and-running) · [Data](#data) · [Analysis and results](#analysis-and-results) · [How we checked the code](#how-we-checked-the-code) · [Files](#files) · [Sources](#sources)
 
-When people look at a fraction like 3/7, do they think of it as a single value somewhere between 0 and 1, or do they mostly process the 3 and the 7 as two separate whole numbers? Earlier studies disagreed on this. Gabriel and colleagues approached the question with a same/different matching task instead of the usual "which fraction is larger?" comparison.
+## The study
 
-Participants saw two fractions side by side and had to decide whether they were the same or different. There were two versions of the task:
+Do adults see a fraction like 3/7 as one value between 0 and 1, or as two separate whole numbers? To test this, participants saw two fractions side by side and decided whether they were the same or different, in two versions of the task:
 
-- In **physical matching**, "same" meant the two fractions were written with exactly the same numbers (1/2 and 1/2). Everything else, including 1/2 and 2/4, was "different".
-- In **numerical matching**, "same" meant the two fractions had the same value, so both 1/2 and 1/2 and 1/2 and 2/4 counted as "same".
+- **Physical matching:** "same" means written with the same numbers (1/2 and 1/2). Everything else, including 1/2 and 2/4, is "different".
+- **Numerical matching:** "same" means equal in value, so 1/2 and 2/4 are also "same".
 
-The key pair type is the **equivalent** one (1/2 and 2/4), because its correct answer changes between the two tasks. In the numerical task, equivalent pairs were by far the hardest condition: accuracy dropped to about 71% and responses took over 2 seconds, compared with about 1 second for identical pairs. In the physical task, equivalent pairs were no harder than other different pairs. The authors also found that the distance between the two fraction values affected performance in the numerical task but not in the physical one. Their conclusion was that adults do not access the overall magnitude of a fraction automatically, only when the task requires it.
+The key pairs are the **equivalent** ones (1/2 and 2/4), because their correct answer changes between the tasks. In the paper they were by far the hardest condition of the numerical task (about 71% correct and over 2 seconds, against about 1 second for identical pairs), but not harder than other pairs in the physical task. The distance between the two values also mattered only in the numerical task. The authors concluded that adults do not access the value of a fraction automatically, only when the task requires it.
 
-Experiment 2 of the paper repeated the same tasks with the two fractions shown one after the other. We only implemented Experiment 1, where both fractions are on screen at the same time.
+We implemented Experiment 1 only, where both fractions are on screen at the same time.
 
-## What a participant does
+## The task
 
-Each session has two parts, one for each task. Each part starts with an instruction screen and a few practice trials, followed by two blocks of experimental trials with a short break in between. Half of the participants do the numerical task first and the other half start with the physical task.
+A session has two parts, one per task. Each part has an instruction screen, 10 practice trials and two blocks of 140 experimental trials with a break in between. There is no feedback, and a session takes 20 to 30 minutes.
 
-A single trial goes like this:
+One trial:
 
-1. A fixation cross appears in the middle of the screen for 300 ms.
-2. The screen goes blank for 200 ms.
-3. Two fractions appear side by side. They stay on screen until the participant answers or 5 seconds have passed.
-4. The participant presses the **left arrow** for "same" or the **right arrow** for "different".
-5. A blank screen is shown for 200 ms before the next trial starts.
+1. Fixation cross, 300 ms.
+2. Blank screen, 200 ms.
+3. Two fractions side by side, until the participant answers or for at most 5 seconds.
+4. **Left arrow** = "same", **right arrow** = "different".
+5. Blank screen, 200 ms, before the next trial.
 
-The two fractions in a pair are always drawn differently from each other. One uses a plain sans-serif font and the other a script font, and one has a horizontal fraction bar (numerator above the denominator) while the other has an oblique one (3/7). This was done in the original study so that people cannot just match the two fractions by how they look. Which fraction gets which font and which bar is decided at random on every trial.
+The two fractions always look different from each other: one is in a sans-serif font and the other in a script font, and one has a horizontal fraction bar while the other has an oblique one (3/7). As in the paper, this stops people from matching the fractions by their shape. Which fraction gets which font and bar is random on every trial.
 
-There is no feedback during the experiment. A full session takes roughly half an hour.
+## Design and stimuli
 
-## Design
+Experimental trials per task:
 
-| Pair type  | Example    | Physical task | Numerical task |
-|------------|------------|---------------|----------------|
+| Pair type  | Example    | Physical task   | Numerical task   |
+|------------|------------|-----------------|------------------|
 | Identical  | 1/2 vs 1/2 | 140 (same)      | 70 (same)        |
 | Equivalent | 1/2 vs 2/4 | 70 (different)  | 70 (same)        |
 | Different  | 1/2 vs 3/5 | 70 (different)  | 140 (different)  |
 
-Each task has 280 experimental trials, so in both tasks half of the correct answers are "same" and half are "different". The trials of a task are shuffled and then split into two blocks of 140. Both tasks are preceded by 10 practice trials, which are not part of the analysis.
+In both tasks half of the correct answers are "same" and half "different". The trials of a task are shuffled and then split into the two blocks.
 
-The design is counterbalanced in the following ways:
+- **Fractions:** all proper fractions with denominators 2 to 18, leaving out 10 as the paper did (fractions like 3/10 are too easy to turn into decimals). That gives 144 fractions, 144 possible identical pairs, 96 equivalent pairs and 10,200 different pairs. Trials are drawn from these pools at the start of each session, with no pair repeated within a task.
+- **Practice:** ten pairs we made up ourselves with denominators 10, 19, 20 and 40, the ones the paper reports. They are listed in `config.py`.
+- **Counterbalancing:** odd participant IDs do the numerical task first and even IDs the physical task first. In different pairs the larger fraction is on the left in exactly half of the trials. Fonts and bars are assigned at random.
 
-- **Task order** depends on the participant ID. Odd IDs start with numerical matching and even IDs with physical matching. The order is saved in every row of the data file (`task_order`).
-- **Side of the larger fraction.** In different pairs, the larger fraction is on the left in exactly half of the trials and on the right in the other half, as in the paper.
-- **Font and bar** are assigned to the left and right fraction at random on each trial.
+## Adaptations
 
-## Stimuli
+We kept the main comparison of the paper, pair type crossed with task, with the same number of trials per condition. These things differ:
 
-All fractions used in the experimental trials are proper fractions (smaller than 1) with denominators from 2 to 18. Denominator 10 is left out, as in the paper, because fractions like 3/10 are too easy to turn into decimals. This gives 144 different fractions, and from them:
+| What | Paper | Ours | Why |
+|------|-------|------|-----|
+| Response keys | M = same, Q = different (AZERTY) | Left arrow = same, right arrow = different | Our keyboards are QWERTY. As in the paper, the mapping is the same for everyone. |
+| Fonts | Arial and Brush Script | Liberation Sans and Z003, included in `fonts/` | The originals are commercial. Liberation Sans has the same letter widths as Arial. Loading the files directly also fixed a bug where Expyriment silently used another font on one of our Linux machines. |
+| Font size | Not reported | 72 px, in the paper's 250 × 250 px boxes | The widest fractions fill about 180 of the 250 px. |
+| Language, software | French, PsyScope | English, Expyriment, full screen | |
+| Participants | 22 psychology students | The 4 members of our group | |
+| Identical pairs | 136 fractions, 4 shown twice | 140 of our 144, none repeated | The same rules give us 144 fractions, and we could not tell which ones the paper left out. |
+| Equivalent pairs | "All 70 possible" | 70 of 96, drawn per task | The same rules give us 96 pairs. The two tasks may therefore use different equivalent pairs. |
+| Different pairs | Chosen by hand to match distances across tasks | Drawn at random for every participant | See below. |
+| No answer in 5 s | Not reported | Saved as `none`, counted as incorrect | |
+| Blank between trials | 200 ms | 200 ms, about 215 ms in practice | The next screen is prepared after the 200 ms wait. It is the same in every session. |
 
-- 144 possible identical pairs,
-- 96 possible equivalent pairs,
-- 10,200 possible different pairs.
+**Different pairs** are the largest difference. The paper does not list its pairs, only their mean distances, so we draw them at random from all 10,200 pairs while keeping the larger fraction on each side equally often. In 200 simulated sessions our pairs were further apart than the paper's on average:
 
-At the start of each session the program draws the trials for that participant from these pools without repeating any pair within a task. Fractions are stored as (numerator, denominator) rather than as numbers, since 1/2 and 2/4 have to stay different stimuli for the physical task.
+| Mean distance in different pairs | Paper (physical / numerical) | Ours |
+|----------------------------------|------------------------------|------|
+| Between the values       | 0.23 / 0.22 | 0.30 |
+| Between the numerators   | 3.8 / 3.6   | 4.7  |
+| Between the denominators | 4.5 / 4.6   | 4.6  |
 
-The practice trials use fractions with denominators 10, 19, 20 and 40. The paper only reports these denominators, so we made up the ten practice pairs ourselves (three identical, three equivalent and four different). They are listed in `config.py`.
+Only about 15% of our different pairs share a numerator or denominator. This probably makes them a little easier, which mostly matters for the distance analysis, not for the main comparison. For a larger study we would use one fixed list matched to the paper's distances.
 
-## Adaptations from the original study
+## Installation and running
 
-We tried to stay close to the paper, but some things had to change and a few details were not described well enough to copy exactly. The main comparison, pair type (identical, equivalent, different) crossed with task (physical, numerical), is kept as in the paper, with the same number of trials per condition in the full version.
-
-### Response keys
-
-The original study used the M key for "same" and Q for "different" on a Belgian AZERTY keyboard. On our QWERTY keyboards those keys are in different places, so we used the left and right arrow keys instead. Like in the paper, the key mapping is the same for every participant. The authors mention this as a limitation, and we did not change it.
-
-### Fonts
-
-The paper used Arial and "Brush" (presumably Brush Script MT). Both are commercial fonts that we are not allowed to share in a public repository, and not every computer has them. So we include two free fonts in the `fonts/` folder and always use those:
-
-- **Liberation Sans** instead of Arial. It was designed to have exactly the same letter widths as Arial and looks very similar.
-- **Z003** instead of Brush Script. It is a calligraphic script font, so it still looks clearly different from the sans-serif one, which is what the manipulation needs.
-
-Because the fonts come with the experiment, every group member sees exactly the same stimuli, whether they run it on Windows, macOS or Linux. Our first version looked for installed fonts by name instead, and it turned out that this did not always work: on one of our Linux machines Expyriment did not find Liberation Sans even though it was installed, and quietly used a different font. Loading the font files directly avoids this. The font files used are also written into the header of each data file. The paper does not give a font size, so we chose 72 px. At that size the widest fractions, such as 16/17, take up about 180 of the 250 pixels of their box, which keeps them easy to read while leaving a clear gap between the two fractions. Screens had fewer pixels in 2013, so a 250 pixel box was physically larger then, and our larger numbers are partly meant to make up for that.
-
-### Language and setup
-
-The instructions are in English instead of French. The paper ran the experiment with PsyScope; we use Expyriment in full-screen mode at the monitor's own resolution, keeping the 250 by 250 pixel box for each fraction that the paper describes. The original participants were 22 psychology students; our participants are the members of our group.
-
-### Number of identical and equivalent pairs
-
-The paper says its rules gave 136 identical fractions, four of which were shown twice to reach 140, and that it used "all 70 possible" equivalent pairs. When we apply the same rules we get 144 fractions and 96 equivalent pairs, and we could not find out which ones the authors left out. Our version therefore draws 140 of the 144 identical pairs without repeating any, and draws 70 of the 96 equivalent pairs for each task. A side effect is that the two tasks do not necessarily use the same equivalent pairs, while in the paper they probably did.
-
-### Different pairs
-
-This is the biggest difference from the original. The paper selected its different pairs by hand so that the distances between them matched across the two tasks. Its Table 1 gives the mean distance between the fraction values (0.23), between the numerators (3.8) and between the denominators (4.5). It also included pairs that share a numerator or a denominator on purpose. The paper does not list the actual pairs, so we could not reuse them.
-
-We decided to draw the different pairs at random for every participant from all 10,200 possible pairs, while still keeping the larger fraction on each side equally often. We considered building a fixed list chosen to match Table 1, but that would have meant guessing parts of the selection (for example how many pairs should share a number) and re-piloting the task, and the main comparison does not depend on it. The table below compares the paper's distances with what random sampling gives on average. Our numbers come from simulating 200 sessions.
-
-| Distance in different pairs | Paper, physical task | Paper, numerical task | Our random sampling (both tasks) |
-|-----------------------------|----------------------|-----------------------|----------------------------------|
-| Between fraction values      | 0.23 ± 0.15 | 0.22 ± 0.14 | 0.30 ± 0.21 |
-| Between numerators           | 3.8 ± 2.6   | 3.6 ± 2.4   | 4.7 ± 3.5   |
-| Between denominators         | 4.5 ± 2.9   | 4.6 ± 2.9   | 4.6 ± 3.6   |
-
-Only about 15% of our random different pairs share a numerator or a denominator. On average our different pairs are further apart than the paper's, which probably makes them a little easier, so accuracy for different pairs may come out higher and response times shorter than in the paper. This mostly matters for the paper's second analysis, the regressions on distance. The main comparison between pair types and tasks is not affected. Because every trial saves both fractions, the real distances of each participant's pairs can be calculated afterwards. If we were to run this with more participants, we would build one fixed list of different pairs that matches the paper's distances and use it for everyone.
-
-### Timeouts
-
-The paper does not say what happened when a participant did not answer within 5 seconds. We save these trials with the response `none`, mark them as incorrect and leave the response time empty (`NA`).
-
-### Shorter test versions
-
-For development we added two shorter modes next to the full experiment (see below). Only the full mode is used for our final data. The pilot mode keeps the same proportions of pair types as the full design, just with fewer trials.
-
-## Installation
-
-We developed and tested the experiment with Python 3.14 and Expyriment 1.0.1 on Linux and Windows. It is easiest to install everything in a virtual environment.
-
-On Linux or macOS:
-
-```
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-On Windows:
+We used Python 3.14 and Expyriment 1.0.1 on Linux and Windows. In the project folder:
 
 ```
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate          # on Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-```
-
-No other files are needed. The fonts are included in the `fonts/` folder, and all stimuli are drawn by the program itself, so there are no image or sound files.
-
-## Running the experiment
-
-From the project folder, with the virtual environment active:
-
-```
 python fraction.py
 ```
 
-Expyriment first asks for a participant ID. Use a different number for each participant, and remember that odd and even numbers get the two task orders. Press the space bar to start each part after reading the instructions. Pressing Esc stops the experiment at any point.
+Expyriment asks for a participant ID first (odd and even IDs get different task orders). Space starts each part, Esc stops the experiment. The fonts are included and all stimuli are drawn by the program, so no other files are needed.
 
-How long the experiment is depends on `RUN_MODE` in `config.py`:
+All settings are in `config.py`: run mode, timing, display, fonts, keys and stimuli. The run mode sets the length:
 
-| Mode    | Practice trials per task | Experimental trials per task | Used for |
-|---------|--------------------------|------------------------------|----------|
-| `toy`   | 10 | 4, hand-picked   | Checking the program quickly. Runs in Expyriment's develop mode, and data is not meant for analysis. |
-| `pilot` | 2  | 32 (two blocks of 16) | Trying out the whole procedure in a few minutes. |
-| `full`  | 10 | 280 (two blocks of 140) | The real experiment, as in the paper. |
+| `RUN_MODE` | Practice per task | Experimental per task | Use |
+|------------|-------------------|-----------------------|-----|
+| `toy`   | 10 | 4, hand-picked | Quick checks, in Expyriment's develop mode |
+| `pilot` | 2  | 32             | Trying out the procedure in a few minutes |
+| `full`  | 10 | 280            | The real experiment |
 
-In toy and pilot mode every instruction screen shows a red warning line, so it is hard to collect real data in the wrong mode by accident. **Set `RUN_MODE = "full"` before running a real session.**
-
-## Settings
-
-Everything that defines the experiment is in `config.py`, so `fraction.py` does not need to be edited to change it. The file is divided into sections:
-
-- **Run mode**: which version to run, and how many trials each version has.
-- **Display**: colours, the size of the fraction boxes, font size, fraction bar, fixation cross, and the text styles of the instruction screens. The instruction text is sized for a 1080 pixel tall screen and scales with the actual screen height, while the fractions themselves always keep the paper's fixed 250 pixel boxes.
-- **Fonts**: the font files used for the two styles and for bold text on the instruction screens.
-- **Timing**: fixation, blank, response window and inter-trial interval, all in milliseconds.
-- **Response keys**: the keys and how they are named in the instructions. If you change a key, change its label too.
-- **Stimuli**: the range of denominators, the practice pairs and the pairs used in toy mode.
+In toy and pilot mode every instruction screen shows a red warning line. **Use `full` for real sessions.**
 
 ## Data
 
-Expyriment saves one data file per session in `data/` and a detailed event log in `events/`. The files are named after the participant ID, for example `fraction_003.xpd`. If a file with that name already exists, a date and time is added to the new file's name instead of overwriting the old one.
+Each session saves a data file in `data/` and an event log in `events/`. Expyriment names them after the participant ID and the start time, for example `fraction_003_202612151746.xpd` (participant 3, 15 Dec 2026, 17:46). The lines starting with `#` at the top hold session information such as the date, the Expyriment version, the font files and short hashes of `fraction.py` and `config.py`.
 
-The lines starting with `#` at the top of a data file contain information about the session, such as the date, the Expyriment version and the font files that were used. After that comes one row per trial with these columns:
+Then there is one row per trial:
 
 | Column | Meaning |
 |--------|---------|
-| `subject_id` | Participant ID entered at the start |
+| `subject_id` | Participant ID |
 | `task` | `numerical` or `physical` |
 | `pair_type` | `identical`, `equivalent` or `different` |
-| `frac_left`, `frac_right` | The two fractions as written, e.g. `3/7` |
+| `frac_left`, `frac_right` | The two fractions, e.g. `3/7` |
 | `font_left`, `font_right` | `sans` or `script` |
 | `bar_left`, `bar_right` | `horizontal` or `oblique` |
-| `response` | `same`, `different`, or `none` if there was no answer within 5 seconds |
+| `response` | `same`, `different`, or `none` after 5 s without an answer |
 | `correct` | `True` or `False` |
-| `rt_ms` | Response time in milliseconds from the moment the fractions appeared, `NA` if there was no answer |
+| `rt_ms` | Response time in ms from the moment the fractions appeared, `NA` without an answer |
 | `phase` | `practice` or `experimental` |
-| `block` | 1 or 2 for experimental trials, 0 for practice |
-| `trial_in_block` | Position of the trial within its block, starting at 1 |
+| `block` | 1 or 2, or 0 for practice |
+| `trial_in_block` | Position in the block, from 1 |
 | `task_order` | `numerical_then_physical` or `physical_then_numerical` |
 | `run_mode` | `toy`, `pilot` or `full` |
 
-The files are plain comma-separated text, so they can be opened in any spreadsheet program or loaded in Python with:
+The files are comma-separated text and load in pandas with `pd.read_csv(path, comment="#")`.
 
-```python
-import pandas as pd
-data = pd.read_csv("data/fraction_003.xpd", comment="#")
+The repository contains the four full sessions we ran (IDs 3, 4, 10 and 99). All four ran the same code. Participant 4's files show different hashes (`97eed7` instead of `3e48f2` for `fraction.py`) only because that session ran on Windows, where the files have Windows line endings.
+
+## Analysis and results
+
+```
+python data_analysis_frac.py
 ```
 
-For the analysis we follow the paper. Only rows with `phase` equal to `experimental` and `run_mode` equal to `full` are used, response times are only analysed for correct answers, and a participant would be excluded if their accuracy is below 50% in any condition.
+The script reads every file in `data/`, keeps the experimental trials of full runs and uses only correct answers for response times, as in the paper. It saves three plots at 300 dpi and `merged_all_subjects.csv` with all experimental trials.
+
+The paper excluded participants below 50% correct in any condition. Participant 3 had 28.6% correct on equivalent pairs in the numerical task. We kept them in the analysis; their accuracy in every other condition is above 90%.
+
+**Results (4 participants, 560 trials each):**
+
+| Task | | Identical | Equivalent | Different |
+|------|-|-----------|------------|-----------|
+| Numerical | Correct | 98.9% | **59.6%** | 94.8% |
+| | Response time | 1074 ms | **2226 ms** | 1729 ms |
+| Physical | Correct | 96.8% | 97.1% | 96.4% |
+| | Response time | 827 ms | 901 ms | 913 ms |
+
+Response times are means over all correct trials.
+
+![Response time by pair type and task](rt_by_pair_type.png)
+
+The main finding of the paper is replicated. In the numerical task, equivalent pairs were much slower and less accurate than the other pairs, while in the physical task the three pair types hardly differed. Without participant 3, accuracy on numerical equivalent pairs is 70.0%, close to the paper's 71%.
+
+![Response time by distance, different pairs only](rt_by_global_difference_different_pairs.png)
+
+For the distance effect we only look at different pairs, because identical and equivalent pairs always have a distance of 0 (`rt_by_global_difference.png` shows all pairs). In the numerical task, responses got slightly faster as the two values were further apart (about 25 ms per 0.1), in the same direction as the paper, but with four participants this is too small to tell apart from noise. In the physical task there is no consistent effect.
 
 ## How we checked the code
 
-While developing we ran the experiment many times in toy and pilot mode and looked at both the screen and the saved data. To check the counts and the counterbalancing without having to sit through hundreds of trials, we also ran the program without a screen, with key presses simulated, in all three modes. In those runs we checked that each task had the right number of trials per pair type, that the blocks had the right size, that the larger fraction was on the left in exactly half of the different pairs, that the two fractions always differed in font and bar, that no pair was repeated, and that the task order alternated with the participant ID.
-
-When we cleaned up the code, we wanted to be sure that the experiment itself did not change. We fixed Python's random seed, ran the old and the new version in every mode and compared the data files, which had to be identical row by row. One thing we learned along the way is that Expyriment resets the random seed when it is imported, so the seed has to be set after the import, otherwise every run comes out differently.
+- We ran the experiment many times in toy and pilot mode and checked both the screen and the saved data.
+- We also ran it without a screen, with simulated key presses, in all three modes. In those runs we checked the number of trials per pair type, the block sizes, the side of the larger fraction, that the two fractions always differed in font and bar, that no pair repeated, and that the task order followed the participant ID.
+- When we reorganized the code, we fixed the random seed and compared the data files of the old and new version row by row. We learned that Expyriment resets the seed when it is imported, so the seed has to be set after the import.
 
 ## Files
 
 ```
-fraction.py        the experiment
-config.py          all settings (run mode, timing, layout, keys, stimuli)
-requirements.txt   Python packages needed
-fonts/             the two fonts used in the experiment, with their licenses
-docs/
-  assignment.txt                              the course assignment
-  gabriel-2013-fractions-same-different.pdf   the original article
-data/              data files, created when the experiment runs
-events/            event logs, created when the experiment runs
+fraction.py             the experiment
+config.py               all settings
+data_analysis_frac.py   analysis and plots
+requirements.txt        Python packages
+fonts/                  the two fonts, with their licenses
+docs/                   the assignment and the original article
+data/                   data files of the four sessions
+events/                 event logs of the four sessions
+merged_all_subjects.csv all experimental trials, made by the analysis script
+rt_*.png                result plots, made by the analysis script
 ```
 
 ## Sources
@@ -216,13 +177,9 @@ events/            event logs, created when the experiment runs
 - Gabriel, F., Szucs, D., & Content, A. (2013). The mental representations of fractions: adults' same-different judgments. *Frontiers in Psychology, 4*, 385. https://doi.org/10.3389/fpsyg.2013.00385
 - Krause, F., & Lindemann, O. (2014). Expyriment: A Python library for cognitive and neuroscientific experiments. *Behavior Research Methods, 46*(2), 416-428. https://doi.org/10.3758/s13428-013-0390-6
 
-Apart from Expyriment we did not reuse any outside code. The practice pairs were made up by us, based on the denominators reported in the paper.
+Apart from Expyriment and the analysis packages (pandas, seaborn, matplotlib) we did not reuse outside code. The fonts are included under their own licenses, which are in `fonts/`:
 
-The fonts in `fonts/` were made by others and are included under their own licenses, which are in the same folder:
+- Liberation Sans, by Red Hat and Google, SIL Open Font License 1.1.
+- Z003, from the URW base35 collection by URW++, GNU AGPL 3 with a font exception. Source: https://github.com/ArtifexSoftware/urw-base35-fonts
 
-- Liberation Sans, by Red Hat and Google, under the SIL Open Font License 1.1 (`fonts/LICENSE-LiberationSans.txt`).
-- Z003, from the URW base35 font collection by URW++, under the GNU AGPL version 3 with a font exception (`fonts/LICENSE-Z003.txt`). Source: https://github.com/ArtifexSoftware/urw-base35-fonts
-
-## License
-
-Our code is under the MIT license, see `LICENSE`. The fonts keep their own licenses (see above).
+Our code is under the MIT license, see `LICENSE`.
