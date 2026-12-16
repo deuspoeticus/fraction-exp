@@ -17,6 +17,10 @@ DPI = 300
 plt.rcParams["savefig.dpi"] = DPI
 plt.rcParams["savefig.bbox"] = "tight"  # crop empty margins around the figure
 
+# seaborn computes error bars and confidence bands by random resampling (bootstrap);
+# a fixed seed makes the plots come out exactly the same on every run
+SEED = 2013
+
 # folders, relative to this script so it works no matter where you run it from:
 # data/ holds the files Expyriment saved, results/ gets the merged data and the plots
 project = Path(__file__).resolve().parent.parent
@@ -65,7 +69,8 @@ grid = sns.lmplot(data=rt,
            y="rt_ms",
            hue="task",
            hue_order=["numerical", "physical"],
-           scatter_kws={"alpha": 0.3, "s": 15},)
+           scatter_kws={"alpha": 0.3, "s": 15},
+           seed=SEED,)
 grid.savefig(figures_dir / "rt_by_global_difference.png", dpi=DPI)
 plt.show()
 
@@ -78,7 +83,8 @@ grid = sns.lmplot(data=rt[rt["pair_type"] == "different"],
            y="rt_ms",
            hue="task",
            hue_order=["numerical", "physical"],
-           scatter_kws={"alpha": 0.3, "s": 15},)
+           scatter_kws={"alpha": 0.3, "s": 15},
+           seed=SEED,)
 grid.savefig(figures_dir / "rt_by_global_difference_different_pairs.png", dpi=DPI)
 plt.show()
 
@@ -89,6 +95,7 @@ sns.pointplot(data=rt,
                 x="pair_type",
                 y="rt_ms", hue="task",
                 order=["identical", "equivalent", "different"],
-                hue_order=["numerical", "physical"],)
+                hue_order=["numerical", "physical"],
+                seed=SEED,)
 plt.gcf().savefig(figures_dir / "rt_by_pair_type.png", dpi=DPI)
 plt.show()
